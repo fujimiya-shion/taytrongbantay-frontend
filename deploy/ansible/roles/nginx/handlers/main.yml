@@ -1,0 +1,11 @@
+# Validate the whole configuration before reloading (a broken file never reaches the running Nginx)
+- name: Check the Nginx configuration
+  ansible.builtin.command: nginx -t
+  changed_when: false
+  listen: Reload nginx
+
+- name: Reload the Nginx service
+  ansible.builtin.service:
+    name: nginx
+    state: reloaded
+  listen: Reload nginx

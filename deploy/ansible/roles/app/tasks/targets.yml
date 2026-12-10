@@ -1,0 +1,41 @@
+# Target specification of every app instance ({instance: {image, host, memory, env, secrets}}).
+# Also run by deploy/tests/render.yml.
+
+# Name = <stack>_<key>_<hash of the key and ALL secret values>: a changed value gets a new secret, and the
+# name reveals nothing about a single value (it cannot be brute-forced without GATEWAY_GUARD_SECRET, >= 32 bytes).
+- name: Start without any secret name
+  ansible.builtin.set_fact:
+    app_secret_names: {}
+
+- name: Name the Docker secrets after their content
+  ansible.builtin.set_fact:
+    app_secret_names: >-
+      {{ app_secret_names | combine({item.key:
+         app_stack_name ~ '_' ~ (item.key | lower) ~ '_' ~ ((item.key ~ '\n' ~ (app_settings.secrets | to_json(sort_keys=true))) | hash('sha256'))[:12]}) }}
+  loop: "{{ app_settings.secrets | dict2items | rejectattr('value', 'equalto', '') }}"
+  no_log: true
+
+# Every secret is mounted at /run/secrets/<KEY> and announced to the app with <KEY>_FILE.
+# Per instance: SITES of its site group, HOSTNAME / PORT = where it listens (host network).
+- name: Build the target specification of every instance
+  ansible.builtin.set_fact:
+    app_targets: >-
+      {%- set targets = {} -%}
+      {%- for name, instance in app_instances.items() -%}
+      {%-   set service = app_services[instance.group] -%}
+      {%-   set _ = targets.update({name: {
+              'image': app_image ~ ':' ~ app_version,
+              'host': instance.host,
+              'memory': service.memory_limit | default(app_memory_limit) | string,
+              'env': app_settings.env | combine(app_secret_files, {
+                       'APP_VERSION': app_version | string,
+                       'SITES': service.sites | default('all') | string,
+                       'HOSTNAME': instance.address | string,
+                       'PORT': instance.port | string}),
+              'secrets': app_secret_names}}) -%}
+      {%- endfor -%}
+      {{ targets }}
+  vars:
+    app_secret_files: >-
+      {{ dict(app_secret_names.keys() | map('regex_replace', '$', '_FILE')
+         | zip(app_secret_names.keys() | map('regex_replace', '^', '/run/secrets/'))) }}

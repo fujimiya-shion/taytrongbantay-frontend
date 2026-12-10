@@ -1,0 +1,27 @@
+# Every domain of a site group must be known by the app as a host of one of its sites (SITE_HOSTS_<SITE>, where <SITE> is
+# the site key / domain upper-cased with every non-alphanumeric run replaced by `_`: quiz.taytrongbantay.com → QUIZ_TAYTRONGBANTAY_COM),
+# otherwise the app does not know which site to serve for it. Set app_skip_site_hosts_check: true to skip.
+
+- name: Check that every domain is in the SITE_HOSTS of its sites
+  ansible.builtin.assert:
+    that:
+      - app_group_unknown_domains | length == 0
+    fail_msg: >-
+      app_services.{{ item.key }} (SITES={{ app_group_sites | join(',') }}): {{ app_group_unknown_domains | join(', ') }}
+      not in {{ app_group_site_keys | map('regex_replace', '^', 'SITE_HOSTS_') | join(' / ') or 'any SITE_HOSTS_<SITE>' }}
+      of deploy/env/{{ app_env_name }}.env: add them there (./deploy.sh env edit {{ app_env_name }}).
+    quiet: true
+  loop: "{{ app_services | dict2items }}"
+  loop_control:
+    label: "{{ item.key }}"
+  when: not (app_skip_site_hosts_check | default(false) | bool)
+  vars:
+    app_site_hosts: "{{ app_env.env | dict2items | selectattr('key', 'match', '^SITE_HOSTS_') | list }}"
+    app_group_sites: "{{ (item.value.sites | default('all') | string).split(',') }}"
+    app_group_site_keys: >-
+      {{ app_site_hosts | map(attribute='key') | map('regex_replace', '^SITE_HOSTS_', '') | list
+         if app_group_sites == ['all'] else app_group_sites | map('regex_replace', '[^A-Za-z0-9]+', '_') | map('upper') | list }}
+    app_group_known_hosts: >-
+      {{ app_site_hosts | selectattr('key', 'in', app_group_site_keys | map('regex_replace', '^', 'SITE_HOSTS_') | list)
+         | map(attribute='value') | map('split', ',') | flatten | map('trim') | map('lower') | list }}
+    app_group_unknown_domains: "{{ item.value.domains | map('lower') | difference(app_group_known_hosts) }}"

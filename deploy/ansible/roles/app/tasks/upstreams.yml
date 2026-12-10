@@ -1,0 +1,22 @@
+# Render the Nginx upstreams on every lb host with `lb_down_nodes` marked down, validate, reload.
+- name: Render the upstreams (down = {{ lb_down_nodes | join(',') or 'none' }})
+  ansible.builtin.template:
+    src: "{{ playbook_dir }}/roles/nginx/templates/upstreams.conf.j2"
+    dest: "{{ lb_upstream_conf }}"
+    mode: "0644"
+  delegate_to: "{{ item }}"
+  loop: "{{ groups['lb'] }}"
+  register: app_upstreams
+
+- name: Check the Nginx configuration
+  ansible.builtin.command: nginx -t
+  changed_when: false
+  delegate_to: "{{ item }}"
+  loop: "{{ app_upstreams.results | selectattr('changed') | map(attribute='item') | list }}"
+
+- name: Reload Nginx
+  ansible.builtin.service:
+    name: nginx
+    state: reloaded
+  delegate_to: "{{ item }}"
+  loop: "{{ app_upstreams.results | selectattr('changed') | map(attribute='item') | list }}"

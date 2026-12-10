@@ -1,0 +1,63 @@
+# Swarm traffic between the nodes: 2377/tcp (managers), 7946/tcp+udp, 4789/udp must be open on the private network.
+
+- name: Read the Swarm state of the node
+  ansible.builtin.command: docker info --format '{{ "{{" }} .Swarm.LocalNodeState {{ "}}" }}'
+  register: swarm_state
+  changed_when: false
+
+- name: Fail on a node in an unexpected Swarm state
+  ansible.builtin.fail:
+    msg: "{{ inventory_hostname }}: Swarm state '{{ swarm_state.stdout }}', expected 'active' or 'inactive'"
+  when: swarm_state.stdout not in ['active', 'inactive']
+
+- name: Initialise the Swarm on the first manager
+  ansible.builtin.command: >-
+    docker swarm init --advertise-addr {{ app_private_ip | default(ansible_host) }}
+  when:
+    - inventory_hostname == app_manager
+    - swarm_state.stdout == 'inactive'
+
+- name: Read the join tokens
+  ansible.builtin.command: docker swarm join-token -q {{ item }}
+  loop: [manager, worker]
+  register: join_tokens
+  changed_when: false
+  delegate_to: "{{ app_manager }}"
+  run_once: true
+  no_log: true
+
+- name: Join the Swarm
+  ansible.builtin.command: >-
+    docker swarm join
+    --token {{ join_tokens.results[0 if inventory_hostname in groups['swarm_managers'] else 1].stdout }}
+    --advertise-addr {{ app_private_ip | default(ansible_host) }}
+    {{ hostvars[app_manager].app_private_ip | default(hostvars[app_manager].ansible_host) }}:2377
+  when:
+    - inventory_hostname != app_manager
+    - swarm_state.stdout == 'inactive'
+  no_log: true
+
+- name: Read the Swarm node id
+  ansible.builtin.command: docker info --format '{{ "{{" }} .Swarm.NodeID {{ "}}" }}'
+  register: swarm_node_id
+  changed_when: false
+
+- name: Read the node label used to pin the app service of each node
+  ansible.builtin.command: >-
+    docker node inspect {{ hostvars[item].swarm_node_id.stdout }}
+    --format '{{ "{{" }} index .Spec.Labels "{{ app_node_label }}" {{ "}}" }}'
+  loop: "{{ app_nodes }}"
+  register: node_labels
+  changed_when: false
+  delegate_to: "{{ app_manager }}"
+  run_once: true
+
+- name: Label every node with its inventory name ({{ app_node_label }})
+  ansible.builtin.command: >-
+    docker node update --label-add {{ app_node_label }}={{ item.item }} {{ hostvars[item.item].swarm_node_id.stdout }}
+  loop: "{{ node_labels.results }}"
+  loop_control:
+    label: "{{ item.item }}"
+  when: item.stdout != item.item
+  delegate_to: "{{ app_manager }}"
+  run_once: true

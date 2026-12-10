@@ -1,0 +1,66 @@
+- name: Check the inventory
+  ansible.builtin.include_tasks: layout.yml
+
+- name: Check the deploy parameters
+  ansible.builtin.assert:
+    that:
+      - app_env_name is defined and app_env_name is match('^[a-z0-9_-]+$')
+      - app_image is defined and app_image | length > 0
+      - app_version is defined and app_version is match('^[A-Za-z0-9_][A-Za-z0-9_.-]{0,127}$')
+      - deploy_action | default('') in ['deploy', 'rollback']
+      - letsencrypt_email is defined and letsencrypt_email | length > 0
+    fail_msg: Run the playbook through ./deploy.sh, and set letsencrypt_email in vars.yml.
+    quiet: true
+
+- name: Check that the example values of the inventory were replaced
+  ansible.builtin.assert:
+    that:
+      - letsencrypt_email is not search('@(.+\\.)?example(\\.(com|net|org))?$')
+      - app_services.values() | map(attribute='domains') | flatten | select('search', '(^|\\.)example(\\.(com|net|org))?$') | list | length == 0
+      - app_placeholder_hosts | length == 0
+    fail_msg: >-
+      Example values left in inventories/{{ app_env_name }}: letsencrypt_email ({{ letsencrypt_email }}), the domains of
+      app_services, or hosts on documentation IPs (192.0.2.x, 198.51.100.x, 203.0.113.x: {{ app_placeholder_hosts | join(', ') }}).
+      Set the real values in hosts.yml and group_vars/all/vars.yml.
+    quiet: true
+  vars:
+    app_placeholder_hosts: >-
+      {%- set found = [] -%}
+      {%- for host in (groups['swarm'] + groups['lb']) | unique -%}
+      {%-   if (hostvars[host].ansible_host | default(host) | string) is match('^(192\\.0\\.2|198\\.51\\.100|203\\.0\\.113)\\.') -%}
+      {%-     set _ = found.append(host) -%}
+      {%-   endif -%}
+      {%- endfor -%}
+      {{ found }}
+
+- name: Check that the environment file exists
+  ansible.builtin.stat:
+    path: "{{ app_env_file }}"
+  register: env_file_stat
+
+- name: Fail when the environment file is missing
+  ansible.builtin.fail:
+    msg: "{{ app_env_file }} does not exist: run ./deploy.sh env init {{ app_env_name }}"
+  when: not env_file_stat.stat.exists
+
+- name: Check that the environment file is encrypted with the vault id of the environment
+  ansible.builtin.assert:
+    that:
+      - lookup('ansible.builtin.pipe', 'head -n 1 ' ~ (app_env_file | quote)) == '$ANSIBLE_VAULT;1.2;AES256;' ~ app_env_name
+    fail_msg: >-
+      {{ app_env_file }} must be encrypted with the vault id '{{ app_env_name }}'
+      (ansible-vault encrypt --vault-id {{ app_env_name }}@prompt --encrypt-vault-id {{ app_env_name }} ...).
+    quiet: true
+
+- name: Load and validate the environment file
+  ansible.builtin.set_fact:
+    app_env: "{{ lookup('ansible.builtin.unvault', app_env_file) | app_env(lookup('ansible.builtin.file', app_schema_file) | from_yaml) }}"
+  no_log: true
+
+- name: Fail on an invalid environment file
+  ansible.builtin.fail:
+    msg: "{{ ['Invalid ' ~ app_env_file ~ ':'] + app_env.errors }}"
+  when: app_env.errors | length > 0
+
+- name: Check the SITE_HOSTS of the site groups
+  ansible.builtin.include_tasks: site_hosts.yml

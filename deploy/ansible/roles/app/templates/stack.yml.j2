@@ -1,0 +1,67 @@
+# Managed by Ansible. One service per app instance (<site group>_<host>[-<port>]), pinned to its host by the
+# node label {{ app_node_label }}. Host network: the app listens on HOSTNAME:PORT of the host.
+# Secrets are external Docker secrets, mounted in /run/secrets/<KEY> and announced with <KEY>_FILE.
+services:
+{% for node, spec in app_stack_specs | dictsort %}
+  {{ node }}:
+    image: {{ spec.image | to_json }}
+    environment:
+{% for key, value in spec.env | dictsort %}
+      {{ key }}: {{ value | string | to_json }}
+{% endfor %}
+{% if spec.secrets %}
+    secrets:
+{% for key, name in spec.secrets | dictsort %}
+      - source: {{ name }}
+        target: {{ key }}
+{% endfor %}
+{% endif %}
+    networks:
+      - hostnet
+    # The image checks 127.0.0.1; the app listens on HOSTNAME only
+    healthcheck:
+      test: {{ ['CMD', 'wget', '-qO-', 'http://' ~ spec.env.HOSTNAME ~ ':' ~ spec.env.PORT ~ '/healthz'] | to_json }}
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+    stop_grace_period: 30s
+    logging:
+      driver: json-file
+      options:
+        max-size: 20m
+        max-file: "5"
+    deploy:
+      replicas: 1
+      placement:
+        constraints:
+          - node.labels.{{ app_node_label }} == {{ spec.host }}
+      update_config:
+        parallelism: 1
+        order: stop-first
+        failure_action: rollback
+        monitor: 30s
+      rollback_config:
+        parallelism: 1
+        order: stop-first
+      restart_policy:
+        condition: any
+        delay: 5s
+      resources:
+        limits:
+          memory: {{ spec.memory | default(app_memory_limit) }}
+{% endfor %}
+{% set secret_names = app_stack_specs.values() | map(attribute='secrets') | map('dict2items') | flatten | map(attribute='value') | unique | sort %}
+{% if secret_names %}
+
+secrets:
+{% for name in secret_names %}
+  {{ name }}:
+    external: true
+{% endfor %}
+{% endif %}
+
+networks:
+  hostnet:
+    external: true
+    name: host
