@@ -1,0 +1,129 @@
+# Runs on the first Swarm manager. Instances are updated one at a time (rollout_node.yml).
+
+- name: Create the deploy state directory
+  ansible.builtin.file:
+    path: "{{ app_base_dir }}/nodes"
+    state: directory
+    mode: "0750"
+
+- name: Log in to the registry (credentials forwarded to the nodes with --with-registry-auth)
+  ansible.builtin.command: >-
+    docker login {{ app_registry }} --username {{ app_settings.deploy.GHCR_USERNAME | quote }} --password-stdin
+  args:
+    stdin: "{{ app_settings.deploy.GHCR_TOKEN }}"
+  changed_when: false
+  no_log: true
+
+- name: Build the target specifications
+  ansible.builtin.include_tasks: targets.yml
+
+- name: List the existing Docker secrets
+  ansible.builtin.command: docker secret ls --format '{{ "{{" }} .Name {{ "}}" }}'
+  register: app_existing_secrets
+  changed_when: false
+
+- name: Create the missing Docker secrets
+  ansible.builtin.command: docker secret create {{ app_secret_names[item.key] }} -
+  args:
+    stdin: "{{ item.value }}"
+    stdin_add_newline: false
+  loop: "{{ app_settings.secrets | dict2items | rejectattr('value', 'equalto', '') }}"
+  when: app_secret_names[item.key] not in app_existing_secrets.stdout_lines
+  no_log: true
+
+- name: Start without any recorded instance
+  ansible.builtin.set_fact:
+    app_node_state: {}
+
+- name: Read the specification deployed on each instance
+  ansible.builtin.slurp:
+    src: "{{ app_base_dir }}/nodes/{{ item }}.json"
+  loop: "{{ app_instances.keys() | list }}"
+  register: app_state_files
+  failed_when: false
+
+- name: List the services of the stack
+  ansible.builtin.command: docker stack services {{ app_stack_name }} --format '{{ "{{" }} .Name {{ "}}" }}'
+  register: app_stack_services
+  changed_when: false
+  failed_when: false
+
+- name: Keep the recorded specification of the instances whose service exists
+  ansible.builtin.set_fact:
+    app_node_state: >-
+      {{ app_node_state | combine({item.item: item.content | b64decode | from_json})
+         if 'content' in item and (app_stack_name ~ '_' ~ item.item) in app_stack_services.stdout_lines
+         else app_node_state }}
+  loop: "{{ app_state_files.results }}"
+  loop_control:
+    label: "{{ item.item }}"
+
+- name: Select the instances of this rollout (site groups {{ app_rollout_groups | join(',') }})
+  ansible.builtin.set_fact:
+    app_rollout_instances: >-
+      {{ app_instances | dict2items | selectattr('value.group', 'in', app_rollout_groups) | map(attribute='key') | list }}
+
+- name: Check that the port of every new instance is free on its host
+  ansible.builtin.command: ss -Hltnp "sport = :{{ app_instances[item].port }}"
+  loop: "{{ app_rollout_instances }}"
+  when: (app_stack_name ~ '_' ~ item) not in app_stack_services.stdout_lines
+  delegate_to: "{{ app_instances[item].host }}"
+  register: app_port_check
+  changed_when: false
+
+- name: Fail when a port is already used by another program
+  ansible.builtin.fail:
+    msg: >-
+      Port {{ app_instances[item.item].port }} on {{ app_instances[item.item].host }} is already in use
+      ({{ item.stdout_lines | join('; ') }}): choose free ports in app_services.
+  loop: "{{ app_port_check.results | selectattr('stdout', 'defined') | selectattr('stdout', '!=', '') | list }}"
+  loop_control:
+    label: "{{ item.item }}"
+
+- name: Roll out the instances one by one
+  block:
+    - name: Roll out instance
+      ansible.builtin.include_tasks: rollout_node.yml
+      loop: "{{ app_rollout_instances }}"
+      loop_control:
+        loop_var: app_node
+
+  rescue:
+    - name: Record the failed release
+      ansible.builtin.lineinfile:
+        path: "{{ app_base_dir }}/releases.log"
+        line: "{{ now(utc=true).isoformat() }}\t{{ deploy_action }}\t{{ app_version }}\t{{ deploy_user | default('unknown') }}\tfailed ({{ app_rollout_groups | join(',') }})"
+        create: true
+        mode: "0640"
+
+    - name: Stop the deploy
+      ansible.builtin.fail:
+        msg: >-
+          {{ deploy_action }} of {{ app_version }} failed on {{ app_failed_node | default('?') }}: the instance was
+          reverted to its previous version; instances after it were not touched.
+
+- name: Remove services of instances no longer in the inventory
+  ansible.builtin.command: docker service rm {{ item }}
+  loop: >-
+    {{ app_stack_services.stdout_lines | select('match', (app_stack_name ~ '_') | regex_escape)
+       | difference(app_instances.keys() | map('regex_replace', '^', app_stack_name ~ '_')) }}
+
+- name: Remove the Docker secrets no longer used by any instance
+  ansible.builtin.command: docker secret rm {{ item }}
+  loop: >-
+    {{ app_existing_secrets.stdout_lines | select('match', (app_stack_name ~ '_') | regex_escape)
+       | difference(app_node_state.values() | map(attribute='secrets') | map('dict2items') | flatten
+                    | map(attribute='value') | list) }}
+  register: app_secret_rm
+  # A secret still referenced (e.g. by a service outside this deploy) is refused by Docker: keep it
+  failed_when: false
+  changed_when: app_secret_rm.rc == 0
+  when: app_rolled_out | default(false)
+
+- name: Record the release
+  ansible.builtin.lineinfile:
+    path: "{{ app_base_dir }}/releases.log"
+    line: "{{ now(utc=true).isoformat() }}\t{{ deploy_action }}\t{{ app_version }}\t{{ deploy_user | default('unknown') }}\tok ({{ app_rolled_out_nodes | join(',') }})"
+    create: true
+    mode: "0640"
+  when: app_rolled_out | default(false)

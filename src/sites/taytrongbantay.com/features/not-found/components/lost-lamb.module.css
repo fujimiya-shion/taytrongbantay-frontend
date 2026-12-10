@@ -1,0 +1,143 @@
+/* Trang 404 "chú chiên lạc đường" — màu TeenBible (design-tokens/tokens.json). */
+.root {
+  --cream: #f3ebdd;
+  --paper: #fbf6ec;
+  --note: #fffcf5;
+  --line: #e2d5c1;
+  --brown: #4a3426;
+  --muted: #7a6450;
+  --en: #86705c;
+  --brick: #b5452f;
+  --brick-dark: #8c3322;
+  --gold: #e9d59b;
+  --gold-line: #e2c985;
+  --serif: var(--font-lamb-serif), Georgia, serif;
+  --sans: var(--font-lamb-sans), system-ui, sans-serif;
+  --hand: var(--font-lamb-hand), "Comic Sans MS", cursive;
+
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  background: linear-gradient(180deg, var(--sky-top) 0%, var(--sky-low) 42%, var(--sky-low) 60%, var(--meadow) 60%);
+  color: var(--brown);
+  font-family: var(--sans);
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Bầu trời theo giờ thật */
+.root[data-sky="dawn"] {
+  --sky-top: #8fa6cc; --sky-low: #f3d6c4; --far: #a3b99a; --near: #87a27a; --meadow: #779466; --blade: #5f7a4e;
+  --road: #e6ddcc; --road-edge: #bcb09b; --card: var(--paper); --num: #fffcf5; --num-edge: #d9be7e;
+}
+.root[data-sky="day"] {
+  --sky-top: #8db3d6; --sky-low: #e3edf0; --far: #a9c29a; --near: #8fae7c; --meadow: #7e9c6a; --blade: #5f7a4e;
+  --road: #e8e0cf; --road-edge: #bfb4a0; --card: var(--paper); --num: #fffcf5; --num-edge: #d9be7e;
+}
+.root[data-sky="golden"] {
+  --sky-top: #d9976a; --sky-low: #f7e1bc; --far: #b6b583; --near: #98a86e; --meadow: #849a62; --blade: #637545;
+  --road: #efdfc4; --road-edge: #c3aa86; --card: var(--paper); --num: #fff6e4; --num-edge: #c99a5b;
+}
+.root[data-sky="night"] {
+  --sky-top: #26305a; --sky-low: #5a5288; --far: #4d6b57; --near: #44624c; --meadow: #3d5a45; --blade: #2b3a22;
+  --road: #b4ad9d; --road-edge: #807a6b; --card: #f0e7d6; --num: #f6eedc; --num-edge: #e9d59b;
+}
+
+.scene { position: relative; flex: 1 1 auto; min-height: 330px; }
+.scene svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.ground { background: var(--meadow); padding: 0 24px calc(24px + env(safe-area-inset-bottom)); }
+
+/* Tấm thiệp giấy, viền vàng mảnh như trang hộ chiếu */
+.card {
+  position: relative; max-width: 440px; margin: -56px auto 0; padding: 30px 26px 16px;
+  border-radius: 26px; text-align: center;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .29 0 0 0 0 .2 0 0 0 0 .15 0 0 0 .07 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
+    var(--card);
+  box-shadow: 0 18px 40px rgba(30, 40, 24, .28), 0 2px 0 rgba(255, 255, 255, .6) inset;
+  opacity: 0; transform: translateY(18px);
+  animation: rise .7s cubic-bezier(.2, .8, .3, 1) .35s forwards;
+}
+.card::before {
+  content: ""; position: absolute; inset: 9px; border-radius: 19px;
+  border: 1px solid var(--gold-line); pointer-events: none;
+}
+
+/* Ngôn ngữ chính trước; ngôn ngữ phụ ngay dưới, nhạt hơn */
+.alt { display: block; color: var(--en); }
+.altInline { color: var(--en); }
+.eyebrow { margin: 0 0 10px; font: 600 12px var(--sans); letter-spacing: .14em; color: var(--muted); }
+.eyebrow b { color: var(--brick); font-weight: 600; }
+.heading { margin: 0 0 12px; font: 600 clamp(25px, 7vw, 31px)/1.2 var(--serif); color: var(--brown); text-wrap: balance; }
+.heading .alt { margin-top: 2px; font: italic 400 18px/1.35 var(--serif); }
+.body { margin: 0 auto 18px; max-width: 34ch; font: 400 15.5px/1.5 var(--sans); color: var(--muted); text-wrap: pretty; }
+.body .alt { margin-top: 2px; font-size: 14px; }
+.verse { margin: 0 0 22px; padding: 16px 6px 0; border-top: 1px solid var(--gold-line); }
+.verse p { margin: 0; font: italic 400 17px/1.5 var(--serif); color: var(--brown); text-wrap: balance; }
+.verse p.verseAlt { margin-top: 6px; font-size: 15px; color: var(--en); }
+.verse cite { display: block; margin-top: 8px; font: 500 12.5px var(--sans); font-style: normal; letter-spacing: .04em; color: var(--muted); }
+.verse cite .altInline { color: inherit; }
+
+/* Một nút chính màu gạch, có gờ bị nhấn xuống khi bấm */
+.btn {
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  min-height: 60px; border-radius: 16px; background: var(--brick); color: var(--note);
+  font: 600 17px/1.2 var(--sans); text-decoration: none;
+  box-shadow: 0 3px 0 var(--brick-dark); margin-bottom: 3px;
+  transition: transform .28s cubic-bezier(.2, .8, .3, 1), box-shadow .28s cubic-bezier(.2, .8, .3, 1);
+}
+.btn:hover { color: var(--note); }
+.btn small { font: 500 12.5px/1.3 var(--sans); opacity: .85; letter-spacing: .02em; }
+.btn:active { transform: translateY(3px) scale(.985); box-shadow: 0 0 0 var(--brick-dark); transition-duration: .06s; }
+.quiet {
+  display: block; width: 100%; min-height: 44px; margin-top: 6px; border: 0; background: none; cursor: pointer;
+  font: 500 15px var(--sans); color: var(--muted);
+}
+.quiet .altInline { font-weight: 400; }
+.quiet:active { opacity: .6; }
+.btn:focus-visible, .quiet:focus-visible { outline: 3px solid var(--gold-line); outline-offset: 3px; }
+.brand { margin: 16px 0 0; text-align: center; font: 600 13px var(--sans); letter-spacing: .06em; color: rgba(251, 246, 236, .8); }
+
+/* Thế giới "thở" chậm và nhỏ */
+@keyframes rise { to { opacity: 1; transform: none; } }
+@keyframes sway { 0%, 100% { transform: rotate(-3deg); } 50% { transform: rotate(3deg); } }
+@keyframes breathe { 0%, 100% { transform: scale(1, 1); } 50% { transform: scale(1.012, 1.025); } }
+@keyframes twinkle { 0%, 100% { opacity: .25; } 50% { opacity: 1; } }
+@keyframes drift { from { transform: translateX(-260px); } to { transform: translateX(680px); } }
+@keyframes glow { 0%, 100% { opacity: .55; } 50% { opacity: .85; } }
+@keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
+@keyframes spin { to { stroke-dashoffset: -84; } }
+@keyframes up { from { opacity: 0; transform: translateY(26px); } to { opacity: 1; transform: none; } }
+.blade { transform-box: fill-box; transform-origin: 50% 100%; animation: sway 5s ease-in-out infinite; }
+.breath { transform-box: fill-box; transform-origin: 50% 100%; animation: breathe 3.6s ease-in-out infinite; }
+.star { animation: twinkle 4s ease-in-out infinite; }
+.cloud { animation: drift 110s linear infinite; }
+.light { animation: glow 6s ease-in-out infinite; }
+/* Số 404 lớn nhô lên khỏi đồi, mỗi chữ một nhịp, rồi lơ lửng */
+.fig { opacity: 0; animation: up .9s cubic-bezier(.2, .8, .3, 1) forwards; }
+.fig:nth-child(1) { animation-delay: .1s; }
+.fig:nth-child(2) { animation-delay: .25s; }
+.fig:nth-child(3) { animation-delay: .4s; }
+.float { animation: float 5s ease-in-out infinite; }
+.ring { animation: spin 14s linear infinite; }
+.lamb { cursor: pointer; outline: none; }
+.bubble { opacity: 0; transition: opacity .5s ease; }
+.bubble[data-on="true"] { opacity: 1; }
+.bubbleMain { font-family: var(--hand); font-size: 19px; fill: #4a3426; }
+.bubbleAlt { font-family: var(--hand); font-size: 15px; fill: #86705c; }
+.root[data-sky="night"] .cloud,
+.root:not([data-sky="night"]) .star { display: none; }
+
+.root[data-still="true"] *,
+.root[data-still="true"] *::before,
+.root[data-still="true"] *::after { animation: none !important; transition: none !important; }
+.root[data-still="true"] .card,
+.root[data-still="true"] .fig { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: reduce) {
+  .root *, .root *::before, .root *::after { animation: none !important; transition: none !important; }
+  .card, .fig { opacity: 1; transform: none; }
+}
+@media (min-width: 720px) {
+  .scene { min-height: 50vh; }
+  .card { margin-top: -20px; padding: 34px 40px 20px; }
+}

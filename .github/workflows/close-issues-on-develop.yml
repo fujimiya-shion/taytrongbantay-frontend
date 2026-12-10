@@ -1,0 +1,42 @@
+# Ticket xong khi PR được merge vào `develop`.
+# GitHub chỉ tự đóng issue "Closes #n" khi PR merge vào nhánh mặc định (`main`),
+# nên workflow này đóng hộ khi PR merge vào `develop`.
+name: Close issues merged into develop
+
+on:
+  pull_request:
+    types: [closed]
+    branches: [develop]
+
+permissions:
+  issues: write
+  pull-requests: read
+
+jobs:
+  close-linked-issues:
+    if: github.event.pull_request.merged == true
+    runs-on: ubuntu-latest
+    steps:
+      - name: Close issues referenced with a closing keyword
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          PR_TITLE: ${{ github.event.pull_request.title }}
+          PR_BODY: ${{ github.event.pull_request.body }}
+        run: |
+          issues=$(printf '%s\n%s\n' "$PR_TITLE" "$PR_BODY" \
+            | grep -oiE '\b(close[sd]?|fix(e[sd])?|resolve[sd]?)[[:space:]]*:?[[:space:]]+#[0-9]+' \
+            | grep -oE '[0-9]+$' | sort -un || true)
+          if [ -z "$issues" ]; then
+            echo "No closing keyword in PR #$PR_NUMBER"
+            exit 0
+          fi
+          for issue in $issues; do
+            state=$(gh issue view "$issue" --json state --jq .state 2>/dev/null || echo MISSING)
+            if [ "$state" = "OPEN" ]; then
+              gh issue close "$issue" --reason completed --comment "Done: merged into \`develop\` in #$PR_NUMBER."
+            else
+              echo "Issue #$issue skipped (state: $state)"
+            fi
+          done

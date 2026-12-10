@@ -1,0 +1,19 @@
+app_image: ghcr.io/fujimiya-shion/taytrongbantay-frontend
+app_services:
+  web:
+    sites: taytrongbantay.com
+    domains: [taytrongbantay.test, www.taytrongbantay.test]
+    port: 3000
+  quiz:
+    sites: quiz.taytrongbantay.com
+    domains: [quiz.taytrongbantay.test]
+    port: 3010
+    memory_limit: 256m
+  teacher:
+    sites: teacher.taytrongbantay.com
+    domains: [teacher.taytrongbantay.test]
+    port: 3020
+    hosts: [node-1, node-2]
+    cert_name: teacher-cert
+letsencrypt_email: ops@taytrongbantay.test
+app_memory_limit: 512m

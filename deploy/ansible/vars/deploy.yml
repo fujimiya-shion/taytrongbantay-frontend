@@ -1,0 +1,60 @@
+# Fixed deploy settings. Per-environment settings: inventories/<env>/group_vars/all/vars.yml.
+# Passed by deploy.sh: app_env_name, app_image, app_version, deploy_action (deploy | rollback), deploy_user,
+# app_only_services (optional list of app_services keys: roll out only these site groups).
+
+app_stack_name: taytrongbantay-frontend
+app_node_label: ttbt.node
+app_registry: "{{ app_image.split('/')[0] }}"
+app_base_dir: "/opt/taytrongbantay-frontend/{{ app_env_name }}"
+app_env_file: "{{ playbook_dir }}/../env/{{ app_env_name }}.env"
+app_schema_file: "{{ playbook_dir }}/../env/app-env.schema.yml"
+
+# Swarm hosts, and the Swarm manager that runs the stack commands
+app_nodes: "{{ groups['swarm'] }}"
+app_manager: "{{ groups['swarm_managers'][0] }}"
+
+# App instances in rollout order: one per (site group of app_services, Swarm host, port).
+# A group runs on every Swarm host (or on its `hosts`), one instance per host on `port`, or one per port of `ports`
+# (several instances on one server, e.g. a single-server setup).
+# Key = <group>_<host>, or <group>_<host>-<port> when the group has several ports; Swarm service = <stack>_<key>.
+# The containers use the host network and the app listens on HOSTNAME=address, PORT=port, which is also where
+# Nginx reaches it: 127.0.0.1 when the only lb is the host itself (port not reachable from outside), else
+# app_private_ip / ansible_host. Override per host with app_bind_address.
+app_instances: >-
+  {%- set instances = {} -%}
+  {%- for group, service in app_services.items() -%}
+  {%-   set ports = service.ports | default([service.port | default(3000)]) -%}
+  {%-   for host in service.hosts | default(groups['swarm']) -%}
+  {%-     for port in ports -%}
+  {%-       set _ = instances.update({group ~ '_' ~ (host if ports | length == 1 else host ~ '-' ~ port): {
+              'group': group, 'host': host, 'port': port | int,
+              'address': hostvars[host].app_bind_address | default('127.0.0.1' if groups['lb'] == [host]
+                         else hostvars[host].app_private_ip | default(hostvars[host].ansible_host | default(host)))}}) -%}
+  {%-     endfor -%}
+  {%-   endfor -%}
+  {%- endfor -%}
+  {{ instances }}
+
+# Site groups rolled out by this run (DEPLOY_SERVICES=web,quiz ./deploy.sh ...); the others keep their version
+app_rollout_groups: "{{ app_only_services | default([], true) or (app_services.keys() | list) }}"
+
+# Let's Encrypt certificate of each site group (directory in /etc/letsencrypt/live/): cert_name, else first domain
+app_cert_names: >-
+  {%- set names = {} -%}
+  {%- for group, service in app_services.items() -%}
+  {%-   set _ = names.update({group: service.cert_name | default((service.domains | default(['?']))[0])}) -%}
+  {%- endfor -%}
+  {{ names }}
+
+# Validated content of deploy/env/<env>.env (set by the preflight role): env / secrets / deploy
+app_settings: "{{ hostvars['localhost']['app_env'] }}"
+
+# Nginx (file / upstream / cache names include the environment: staging and production may share an lb)
+lb_name: "taytrongbantay-frontend-{{ app_env_name }}"
+lb_upstream_conf: "/etc/nginx/conf.d/{{ lb_name }}-upstreams.conf"
+lb_site_conf: "/etc/nginx/conf.d/{{ lb_name }}.conf"
+lb_upstream_prefix: "ttbt_{{ app_env_name | regex_replace('[^A-Za-z0-9]', '_') }}_"
+lb_acme_root: /var/www/certbot
+# Cache of /_next/static/ (immutable, content-hashed files)
+lb_static_cache_dir: "/var/cache/nginx/{{ lb_name }}"
+lb_static_cache_zone: "{{ lb_upstream_prefix }}static"

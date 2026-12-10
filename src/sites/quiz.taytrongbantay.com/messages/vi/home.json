@@ -1,0 +1,10 @@
+{
+  "meta": {
+    "title": "Trang chủ"
+  },
+  "heading": "Chào mừng đến với Tay Trong Bàn Tay",
+  "description": "Dự án frontend đã sẵn sàng. Bắt đầu phát triển tính năng trong thư mục features và app.",
+  "links": {
+    "health": "Xem trạng thái hệ thống"
+  }
+}

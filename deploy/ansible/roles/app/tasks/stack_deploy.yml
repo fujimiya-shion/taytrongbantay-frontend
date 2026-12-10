@@ -1,0 +1,12 @@
+# Deploy the stack with one service per instance in `app_stack_specs` ({instance: {image, host, memory, env, secrets}}).
+# Services whose spec is unchanged are not restarted by Docker.
+- name: Render the stack file
+  ansible.builtin.template:
+    src: stack.yml.j2
+    dest: "{{ app_base_dir }}/stack.yml"
+    mode: "0640"
+
+- name: Deploy the stack
+  ansible.builtin.command: >-
+    docker stack deploy --detach=true --with-registry-auth
+    --compose-file {{ app_base_dir }}/stack.yml {{ app_stack_name }}

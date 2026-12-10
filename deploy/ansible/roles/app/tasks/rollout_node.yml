@@ -1,0 +1,91 @@
+# Update one app instance (app_node, a key of app_instances): drain it from Nginx, deploy its new spec,
+# wait until healthy, put it back. Every other instance keeps its recorded spec in the rendered stack,
+# so `docker stack deploy` leaves it alone.
+
+- name: "{{ app_node }}: compare the deployed and the target specification"
+  ansible.builtin.set_fact:
+    app_node_previous: "{{ app_node_state[app_node] | default({}) }}"
+    app_node_is_new: "{{ app_node not in app_node_state }}"
+    app_node_service: "{{ app_stack_name }}_{{ app_node }}"
+    app_target: "{{ app_targets[app_node] }}"
+
+- name: "{{ app_node }}: update"
+  when: app_node_previous != app_target
+  block:
+    - name: "{{ app_node }}: take the instance out of the load balancer"
+      ansible.builtin.include_tasks: upstreams.yml
+      vars:
+        lb_down_nodes: ["{{ app_node }}"]
+
+    - name: "{{ app_node }}: let in-flight requests finish"
+      ansible.builtin.pause:
+        seconds: "{{ rollout_drain_seconds }}"
+
+    - name: "{{ app_node }}: deploy the target specification"
+      ansible.builtin.include_tasks: stack_deploy.yml
+      vars:
+        app_stack_specs: "{{ app_node_state | combine({app_node: app_target}) }}"
+
+    - name: "{{ app_node }}: wait for the service to run the target image"
+      ansible.builtin.script: >-
+        wait-for-service.sh {{ app_node_service | quote }} {{ app_target.image | quote }} {{ rollout_timeout_seconds }}
+      changed_when: false
+
+    - name: "{{ app_node }}: check /healthz on the instance from the load balancer"
+      ansible.builtin.uri:
+        url: "http://{{ app_instances[app_node].address }}:{{ app_instances[app_node].port }}/healthz"
+        return_content: true
+      register: app_node_health
+      until: app_node_health.status == 200
+      retries: 20
+      delay: 3
+      delegate_to: "{{ groups['lb'][0] }}"
+
+    - name: "{{ app_node }}: record the deployed specification"
+      ansible.builtin.copy:
+        dest: "{{ app_base_dir }}/nodes/{{ app_node }}.json"
+        content: "{{ app_target | to_nice_json }}\n"
+        mode: "0640"
+
+    - name: "{{ app_node }}: remember the new specification"
+      ansible.builtin.set_fact:
+        app_node_state: "{{ app_node_state | combine({app_node: app_target}) }}"
+        app_rolled_out: true
+        app_rolled_out_nodes: "{{ app_rolled_out_nodes | default([]) + [app_node] }}"
+
+    - name: "{{ app_node }}: put the instance back in the load balancer"
+      ansible.builtin.include_tasks: upstreams.yml
+      vars:
+        lb_down_nodes: []
+
+  rescue:
+    - name: "{{ app_node }}: remember the failed instance"
+      ansible.builtin.set_fact:
+        app_failed_node: "{{ app_node }}"
+
+    - name: "{{ app_node }}: revert to the previous specification"
+      ansible.builtin.include_tasks: stack_deploy.yml
+      vars:
+        app_stack_specs: "{{ app_node_state }}"
+      when: not app_node_is_new
+
+    - name: "{{ app_node }}: remove the service (first deploy of this instance)"
+      ansible.builtin.command: docker service rm {{ app_node_service }}
+      when: app_node_is_new
+      failed_when: false
+
+    - name: "{{ app_node }}: wait for the previous version"
+      ansible.builtin.script: >-
+        wait-for-service.sh {{ app_node_service | quote }} {{ app_node_previous.image | quote }} {{ rollout_timeout_seconds }}
+      changed_when: false
+      failed_when: false
+      when: not app_node_is_new
+
+    - name: "{{ app_node }}: put the instance back in the load balancer"
+      ansible.builtin.include_tasks: upstreams.yml
+      vars:
+        lb_down_nodes: []
+
+    - name: "{{ app_node }}: stop the rollout"
+      ansible.builtin.fail:
+        msg: "{{ app_node }} did not become healthy on {{ app_target.image }}: reverted, rollout stopped."

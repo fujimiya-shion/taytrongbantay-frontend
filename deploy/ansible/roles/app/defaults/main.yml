@@ -1,0 +1,8 @@
+# Overridable per environment in inventories/<env>/group_vars/all/vars.yml
+
+# Seconds to wait for in-flight requests after a node is taken out of Nginx
+rollout_drain_seconds: 5
+# Seconds for a node's new container to become healthy before it is reverted
+rollout_timeout_seconds: 300
+# Memory limit of an app container (per site group: app_services.<group>.memory_limit)
+app_memory_limit: 512m

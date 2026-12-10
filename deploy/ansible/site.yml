@@ -1,0 +1,50 @@
+# Zero-downtime deploy of the Next.js frontend. Run through ./deploy.sh, which passes:
+#   app_env_name, app_image, app_version, deploy_action (deploy | rollback), deploy_user, app_only_services
+# A rollback skips the `provision` tag (servers already set up).
+
+- name: Preflight (inventory, parameters, environment file)
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  vars_files: [vars/deploy.yml]
+  roles: [preflight]
+  tags: [always]
+
+- name: Docker Engine and Swarm cluster
+  hosts: swarm
+  become: true
+  vars_files: [vars/deploy.yml]
+  roles: [docker, swarm]
+  tags: [provision]
+
+- name: Nginx load balancer and HTTPS certificates
+  hosts: lb
+  become: true
+  vars_files: [vars/deploy.yml]
+  roles: [nginx]
+  tags: [provision]
+
+- name: Application rollout, one instance at a time
+  hosts: swarm_managers[0]
+  become: true
+  gather_facts: false
+  vars_files: [vars/deploy.yml]
+  roles: [app]
+  tags: [deploy]
+
+- name: Check every domain of the rolled out site groups through the load balancer
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  vars_files: [vars/deploy.yml]
+  tags: [deploy]
+  tasks:
+    - name: GET https://<domain>/healthz
+      ansible.builtin.uri:
+        url: "https://{{ item }}/healthz"
+        validate_certs: "{{ not (letsencrypt_staging | default(false) | bool) }}"
+      register: health
+      until: health.status == 200
+      retries: 10
+      delay: 3
+      loop: "{{ app_services | dict2items | selectattr('key', 'in', app_rollout_groups) | map(attribute='value.domains') | flatten }}"

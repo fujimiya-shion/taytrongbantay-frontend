@@ -1,0 +1,27 @@
+# Deploy settings of the production environment. App variables are in deploy/env/production.env (encrypted).
+# Site groups (app_services): see the comments of inventories/staging/group_vars/all/vars.yml.
+
+# Image repository (deploy.sh builds / pushes / deploys it)
+app_image: ghcr.io/fujimiya-shion/taytrongbantay-frontend
+
+app_services:
+  web:
+    sites: taytrongbantay.com
+    domains: [taytrongbantay.com, www.taytrongbantay.com]
+    port: 3000
+  # learn:
+  #   sites: quiz.taytrongbantay.com,teacher.taytrongbantay.com
+  #   domains: [quiz.taytrongbantay.com, teacher.taytrongbantay.com]
+  #   port: 3010
+
+# E-mail of the Let's Encrypt account (expiry notices)
+letsencrypt_email: ops@example.com  # TODO: real mailbox (example values are refused by the preflight)
+# true = Let's Encrypt staging CA (untrusted test certificates, no rate limit): for trying the setup
+letsencrypt_staging: false
+
+# Memory limit of each app container (default of the groups without memory_limit)
+app_memory_limit: 1g
+
+# lb_client_max_body_size: 10m
+# rollout_drain_seconds: 5
+# rollout_timeout_seconds: 300

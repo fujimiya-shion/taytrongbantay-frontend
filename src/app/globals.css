@@ -1,0 +1,15 @@
+/*
+ * Thứ tự layer: preflight của Tailwind (base) < antd < utilities của Tailwind.
+ * antd được bọc trong @layer antd (AntdRegistry layer) nên không bị preflight đè, và utility class vẫn ghi đè được antd.
+ */
+@layer theme, base, antd, components, utilities;
+
+@import "tailwindcss";
+
+@theme {
+  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif;
+}
+
+body {
+  font-family: var(--font-sans);
+}
