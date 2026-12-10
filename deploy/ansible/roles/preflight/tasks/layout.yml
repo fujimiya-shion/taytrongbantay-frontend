@@ -1,0 +1,57 @@
+# Structure of the inventory and of app_services (no server contacted). Also run by deploy/tests/render.yml.
+
+- name: Check the cluster layout
+  ansible.builtin.assert:
+    that:
+      - groups['swarm_managers'] | default([]) | length >= 1
+      - groups['swarm'] | default([]) | length >= 1
+      - groups['swarm_managers'] | length is odd
+      - groups['lb'] | default([]) | length >= 1
+    fail_msg: The inventory needs an odd number of swarm_managers (Raft quorum) and at least one lb host.
+    quiet: true
+
+- name: Check that app_services is a non-empty mapping
+  ansible.builtin.assert:
+    that:
+      - app_services is defined and app_services is mapping and app_services | length > 0
+    fail_msg: Set app_services (site groups) in inventories/<env>/group_vars/all/vars.yml.
+    quiet: true
+
+- name: Check each site group
+  ansible.builtin.assert:
+    that:
+      - item.key is match('^[a-z][a-z0-9]{0,15}$')
+      - item.value is mapping
+      - (item.value.sites | default('all') | string) is match('^(all|[a-z0-9.-]+(,[a-z0-9.-]+)*)$')
+      - item.value.domains is defined and item.value.domains is sequence and item.value.domains is not string
+      - item.value.domains | length > 0
+      - item.value.domains | reject('match', '^[a-z0-9]([a-z0-9.-]*[a-z0-9])?$') | list | length == 0
+      - item.value.port is defined or item.value.ports is defined
+      - (item.value.ports | default([item.value.port | default(0)])) | map('int') | select('ge', 1) | select('le', 65535) | list | length
+        == (item.value.ports | default([item.value.port | default(0)])) | length
+      - item.value.hosts | default(groups['swarm']) | difference(groups['swarm']) | length == 0
+      - app_instances.values() | selectattr('group', 'equalto', item.key) | list | length >= 2
+    fail_msg: >-
+      app_services.{{ item.key }}: name = lowercase letters / digits (max 16), `sites` = site keys (= domains, e.g. quiz.taytrongbantay.com) separated by commas
+      or `all`, `domains` = non-empty list of hostnames, `port` or `ports` (1-65535), `hosts` (optional) = swarm hosts,
+      and at least 2 instances (2 hosts, or 2 `ports` on one host) for a rollout without downtime.
+    quiet: true
+  loop: "{{ app_services | dict2items }}"
+  loop_control:
+    label: "{{ item.key }}"
+
+- name: Check that ports, domains and service names do not collide
+  ansible.builtin.assert:
+    that:
+      - app_endpoints | length == app_endpoints | unique | length
+      - app_domains | length == app_domains | unique | length
+      - app_instances.keys() | map('length') | max <= 62 - (app_stack_name | length)
+      - (app_only_services | default([], true)) | difference(app_services.keys() | list) | length == 0
+    fail_msg: >-
+      Two instances use the same port on a host, a domain is in two site groups, a group / host name is too long for
+      a Swarm service name (<stack>_<group>_<host>[-<port>], max 63 characters), or DEPLOY_SERVICES names an unknown
+      group ({{ app_only_services | default([], true) | join(',') }}; groups: {{ app_services.keys() | join(',') }}).
+    quiet: true
+  vars:
+    app_endpoints: "{{ app_instances.values() | map(attribute='host') | zip(app_instances.values() | map(attribute='port')) | map('join', ':') | list }}"
+    app_domains: "{{ app_services.values() | map(attribute='domains') | flatten }}"

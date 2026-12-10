@@ -1,0 +1,26 @@
+# Dev local: docker compose up -d   → http://localhost:3000
+# Backend Laravel chạy ở repo taytrongbantay-backend (mặc định cổng 8000 trên máy host).
+services:
+  web:
+    build:
+      context: .
+      dockerfile: docker/node/Dockerfile
+      target: development
+    ports:
+      - "${APP_PORT:-3000}:3000"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    env_file:
+      - path: .env.local
+        required: false
+    environment:
+      BACKEND_URL: ${DOCKER_BACKEND_URL:-http://host.docker.internal:8000}
+      WATCHPACK_POLLING: "true"
+    volumes:
+      - .:/app
+      - node_modules:/app/node_modules
+      - next_cache:/app/.next
+
+volumes:
+  node_modules:
+  next_cache:

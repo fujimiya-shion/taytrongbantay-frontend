@@ -1,0 +1,60 @@
+diff --git a/node_modules/@ant-design/cssinjs-utils/es/_util/hooks/useUniqueMemo.js b/node_modules/@ant-design/cssinjs-utils/es/_util/hooks/useUniqueMemo.js
+index 1753865..bf3a57d 100644
+--- a/node_modules/@ant-design/cssinjs-utils/es/_util/hooks/useUniqueMemo.js
++++ b/node_modules/@ant-design/cssinjs-utils/es/_util/hooks/useUniqueMemo.js
+@@ -29,14 +29,14 @@ var ArrayKeyMap = /*#__PURE__*/function () {
+       // Set logic
+       var compositeKey = this.getCompositeKey(keys);
+       this.map.set(compositeKey, value);
+-      this.lastAccessBeat.set(compositeKey, Date.now());
++      this.lastAccessBeat.set(compositeKey, performance.now());
+     }
+   }, {
+     key: "get",
+     value: function get(keys) {
+       var compositeKey = this.getCompositeKey(keys);
+       var cache = this.map.get(compositeKey);
+-      this.lastAccessBeat.set(compositeKey, Date.now());
++      this.lastAccessBeat.set(compositeKey, performance.now());
+       this.accessBeat += 1;
+       return cache;
+     }
+@@ -68,7 +68,7 @@ var ArrayKeyMap = /*#__PURE__*/function () {
+     value: function clear() {
+       var _this2 = this;
+       if (this.accessBeat > 10000) {
+-        var now = Date.now();
++        var now = performance.now();
+         this.lastAccessBeat.forEach(function (beat, key) {
+           if (now - beat > BEAT_LIMIT) {
+             _this2.map.delete(key);
+diff --git a/node_modules/@ant-design/cssinjs-utils/lib/_util/hooks/useUniqueMemo.js b/node_modules/@ant-design/cssinjs-utils/lib/_util/hooks/useUniqueMemo.js
+index 36f531f..8a29029 100644
+--- a/node_modules/@ant-design/cssinjs-utils/lib/_util/hooks/useUniqueMemo.js
++++ b/node_modules/@ant-design/cssinjs-utils/lib/_util/hooks/useUniqueMemo.js
+@@ -36,14 +36,14 @@ var ArrayKeyMap = /*#__PURE__*/function () {
+       // Set logic
+       var compositeKey = this.getCompositeKey(keys);
+       this.map.set(compositeKey, value);
+-      this.lastAccessBeat.set(compositeKey, Date.now());
++      this.lastAccessBeat.set(compositeKey, performance.now());
+     }
+   }, {
+     key: "get",
+     value: function get(keys) {
+       var compositeKey = this.getCompositeKey(keys);
+       var cache = this.map.get(compositeKey);
+-      this.lastAccessBeat.set(compositeKey, Date.now());
++      this.lastAccessBeat.set(compositeKey, performance.now());
+       this.accessBeat += 1;
+       return cache;
+     }
+@@ -75,7 +75,7 @@ var ArrayKeyMap = /*#__PURE__*/function () {
+     value: function clear() {
+       var _this2 = this;
+       if (this.accessBeat > 10000) {
+-        var now = Date.now();
++        var now = performance.now();
+         this.lastAccessBeat.forEach(function (beat, key) {
+           if (now - beat > BEAT_LIMIT) {
+             _this2.map.delete(key);

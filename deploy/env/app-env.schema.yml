@@ -1,0 +1,85 @@
+# Variables of deploy/env/<environment>.env (encrypted with ansible-vault).
+#
+# kind:
+#   env     non-secret app setting, passed to the container environment
+#   secret  app secret, passed as a Docker Swarm secret mounted at /run/secrets/<KEY>; the deploy sets
+#           <KEY>_FILE=/run/secrets/<KEY> (the app reads every secret from <KEY> or from the file in <KEY>_FILE)
+#   deploy  used by the deploy only (registry login), never sent to the app
+# format: string | int | bool | url | email | hostlist (hostnames, comma-separated)
+# rules: required (present and not empty), default (when absent), min / max (int), min_length (bytes),
+#        pattern (regular expression the value must match)
+#
+# The same image runs in every environment: NEXT_PUBLIC_* variables (inlined at build time) are rejected.
+
+variables:
+  BACKEND_URL:
+    kind: env
+    format: url
+    required: true
+    description: Base URL of the Laravel backend, server-side only (e.g. https://api.taytrongbantay.com)
+  BACKEND_API_PREFIX:
+    kind: env
+    format: string
+    pattern: '^/[A-Za-z0-9/_.-]*$'
+    default: /api/v1
+    description: Path prefix of the backend API
+  BACKEND_TIMEOUT_MS:
+    kind: env
+    format: int
+    min: 100
+    max: 600000
+    default: "15000"
+    description: Timeout of a backend request, in milliseconds
+  GATEWAY_GUARD_SECRET:
+    kind: secret
+    format: string
+    required: true
+    min_length: 32
+    description: "Key of the API gateway guard tokens, >= 32 bytes (openssl rand -base64 48)"
+  GATEWAY_GUARD_TTL_SECONDS:
+    kind: env
+    format: int
+    min: 1
+    default: "7200"
+    description: Lifetime of a gateway guard token, in seconds
+  GHCR_USERNAME:
+    kind: deploy
+    format: string
+    required: true
+    description: GitHub user (or bot) allowed to pull the image (app_image in the inventory vars.yml)
+  GHCR_TOKEN:
+    kind: deploy
+    format: string
+    required: true
+    description: GitHub token with read:packages, used by the servers to pull the image
+
+# Variables whose name follows a pattern (one per site key). `example` is written by `deploy.sh env init`.
+# A key matching a pattern must not be empty: remove the line instead.
+patterns:
+  - regex: '^SITE_HOSTS_[A-Z0-9_]+$'
+    kind: env
+    format: hostlist
+    example: SITE_HOSTS_TAYTRONGBANTAY_COM
+    description: >-
+      Hostnames of a site (SITE_HOSTS_<SITE KEY>, comma-separated, e.g. taytrongbantay.com,www.taytrongbantay.com).
+      The site key is its production domain, upper-cased with non-alphanumerics as `_` (SITE_HOSTS_QUIZ_TAYTRONGBANTAY_COM).
+      Every domain of a site group in the inventory must be listed in the SITE_HOSTS of its sites.
+
+# Only for a developer machine: rejected in an environment file.
+dev_only: []
+
+# Set by the deploy (or the image) itself: rejected in an environment file.
+#   SITES: per site group, from app_services.<group>.sites in the inventory
+#   HOSTNAME / PORT: address and port of each instance
+reserved:
+  - APP_VERSION
+  - SITES
+  - HOSTNAME
+  - PORT
+  - NODE_ENV
+  - GATEWAY_GUARD_SECRET_FILE
+
+# Rejected names, with the reason
+rejected:
+  - regex: '^NEXT_PUBLIC_'
+    reason: inlined at build time, the same image is used in every environment

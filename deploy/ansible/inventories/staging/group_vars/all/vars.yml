@@ -1,0 +1,38 @@
+# Deploy settings of the staging environment. App variables are in deploy/env/staging.env (encrypted).
+
+# Image repository (deploy.sh builds / pushes / deploys it); GHCR_USERNAME / GHCR_TOKEN in staging.env must be able to read it
+app_image: ghcr.io/fujimiya-shion/taytrongbantay-frontend
+
+# Site groups: one Swarm service per (group, host, port), all from the same image. Each group has its own
+# SITES value, domains (Nginx server_name + one Let's Encrypt certificate) and port(s), and can be rolled out
+# on its own (DEPLOY_SERVICES=<group> ./deploy.sh staging). Group name: lowercase letters / digits.
+#   sites         value of SITES in the container (site keys, comma-separated, or `all`)
+#   domains       public hostnames served by the group; each must also be in SITE_HOSTS_<SITE> of staging.env
+#   port | ports  port of the instance on each host, or one instance per port (single server: >= 2 ports)
+#   optional: hosts (subset of the swarm hosts), memory_limit, cert_name (default: first domain)
+# Ports must be free on the host and distinct between groups (checked before the rollout).
+app_services:
+  web:
+    sites: taytrongbantay.com
+    domains: [staging.taytrongbantay.com]
+    ports: [3001, 3002]
+  # Future sites, e.g.:
+  # learn:
+  #   sites: quiz.taytrongbantay.com,teacher.taytrongbantay.com
+  #   domains: [quiz-staging.taytrongbantay.com, teacher-staging.taytrongbantay.com]
+  #   ports: [3011, 3012]
+
+# E-mail of the Let's Encrypt account (expiry notices)
+letsencrypt_email: ops@example.com  # TODO: real mailbox (example values are refused by the preflight)
+# true = Let's Encrypt staging CA (untrusted test certificates, no rate limit): for trying the setup
+letsencrypt_staging: false
+
+# Memory limit of each app container (default of the groups without memory_limit)
+app_memory_limit: 512m
+
+# Maximum request body accepted by Nginx
+# lb_client_max_body_size: 10m
+
+# Rollout (defaults in roles/app/defaults/main.yml)
+# rollout_drain_seconds: 5
+# rollout_timeout_seconds: 300

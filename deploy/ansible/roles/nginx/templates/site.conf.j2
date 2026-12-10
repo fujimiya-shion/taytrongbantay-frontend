@@ -1,0 +1,82 @@
+# Managed by Ansible: one HTTP + one HTTPS server per site group of app_services.
+# The app serves every path (its own /api/* is the API gateway). Request headers are passed unchanged, in
+# particular Cookie, Origin, Referer and Sec-Fetch-* (checked by the gateway): never clear them here.
+
+# Shared cache of /_next/static/ (content-hashed, immutable files)
+proxy_cache_path {{ lb_static_cache_dir }} levels=1:2 keys_zone={{ lb_static_cache_zone }}:10m max_size=1g inactive=30d use_temp_path=off;
+{% macro proxy(upstream) %}
+        proxy_pass http://{{ upstream }};
+        proxy_http_version 1.1;
+        proxy_set_header Connection "";
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_set_header X-Forwarded-Host $host;
+        proxy_connect_timeout 2s;
+        proxy_read_timeout 60s;
+        # Large Set-Cookie / RSC headers
+        proxy_buffer_size 16k;
+        proxy_buffers 8 16k;
+        proxy_busy_buffers_size 32k;
+{% endmacro %}
+{% for group, service in app_services.items() %}
+
+# --- {{ group }} (SITES={{ service.sites | default('all') }})
+server {
+    listen 80;
+    server_name {{ service.domains | join(' ') }};
+    server_tokens off;
+
+    location /.well-known/acme-challenge/ {
+        root {{ lb_acme_root }};
+    }
+
+    location / {
+{% if group in lb_tls_groups %}
+        return 301 https://$host$request_uri;
+{% else %}
+        return 503;
+{% endif %}
+    }
+}
+{% if group in lb_tls_groups %}
+
+server {
+    listen 443 ssl http2;
+    server_name {{ service.domains | join(' ') }};
+    server_tokens off;
+
+    ssl_certificate /etc/letsencrypt/live/{{ app_cert_names[group] }}/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/{{ app_cert_names[group] }}/privkey.pem;
+    ssl_protocols TLSv1.2 TLSv1.3;
+    ssl_prefer_server_ciphers off;
+    ssl_session_cache shared:{{ lb_upstream_prefix }}ssl:10m;
+    ssl_session_timeout 1d;
+    ssl_session_tickets off;
+    add_header Strict-Transport-Security "max-age=31536000" always;
+
+    client_max_body_size {{ lb_client_max_body_size | default('10m') }};
+    large_client_header_buffers 4 16k;
+
+    # Build assets: cached here; Next.js sends Cache-Control "public, max-age=31536000, immutable" for browsers
+    # (no add_header here: it would drop the HSTS header of the server). During a rollout an instance may not have the files of the
+    # other version yet: a 404 is retried on the other instances (safe, the files are immutable).
+    location /_next/static/ {
+{{ proxy(lb_upstream_prefix ~ group) }}
+        proxy_next_upstream error timeout http_404 http_502 http_503 http_504;
+        proxy_next_upstream_tries 0;
+        proxy_cache {{ lb_static_cache_zone }};
+        proxy_cache_valid 200 30d;
+        proxy_cache_lock on;
+    }
+
+    location / {
+{{ proxy(lb_upstream_prefix ~ group) }}
+        # An instance that refuses the connection, times out or is restarting: try the next one
+        proxy_next_upstream error timeout http_502 http_503 http_504;
+        proxy_next_upstream_tries 2;
+    }
+}
+{% endif %}
+{% endfor %}

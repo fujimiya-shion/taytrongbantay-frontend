@@ -1,0 +1,12 @@
+# Managed by Ansible: one upstream per site group, one server per app instance.
+# During a rollout the instance being updated is `down`.
+{% for group in app_services %}
+
+upstream {{ lb_upstream_prefix }}{{ group }} {
+    least_conn;
+{% for name, instance in app_instances.items() if instance.group == group %}
+    server {{ instance.address }}:{{ instance.port }} max_fails=2 fail_timeout=10s{{ ' down' if name in lb_down_nodes else '' }};  # {{ name }}
+{% endfor %}
+    keepalive 32;
+}
+{% endfor %}

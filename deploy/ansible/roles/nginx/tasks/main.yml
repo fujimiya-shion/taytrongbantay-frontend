@@ -1,0 +1,116 @@
+# Nginx / Certbot already installed (shared server, Certbot from snap...) are used as they are:
+# apt only runs when one of them is missing. Only the files {{ lb_name }}*.conf of conf.d are managed here.
+- name: Find the installed Nginx, Certbot and OpenSSL
+  ansible.builtin.command: which {{ item }}
+  loop: [nginx, certbot, openssl]
+  register: lb_installed
+  changed_when: false
+  failed_when: false
+
+- name: List the missing packages
+  ansible.builtin.set_fact:
+    lb_missing_packages: "{{ lb_installed.results | rejectattr('rc', 'equalto', 0) | map(attribute='item') | list }}"
+
+- name: Install the missing packages
+  ansible.builtin.apt:
+    name: "{{ lb_missing_packages }}"
+    state: present
+    update_cache: true
+    cache_valid_time: 3600
+    lock_timeout: 600
+  when: lb_missing_packages | length > 0
+
+- name: Create the ACME challenge directory and the parent of the static file cache
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: directory
+    mode: "0755"
+  loop:
+    - "{{ lb_acme_root }}"
+    - "{{ lb_static_cache_dir | dirname }}"
+
+- name: Render the upstreams (every app instance in service)
+  ansible.builtin.template:
+    src: upstreams.conf.j2
+    dest: "{{ lb_upstream_conf }}"
+    mode: "0644"
+  vars:
+    lb_down_nodes: []
+  notify: Reload nginx
+
+# One certificate per site group, covering all its domains
+- name: Read the domains of the existing certificates
+  ansible.builtin.command: >-
+    openssl x509 -noout -ext subjectAltName -in /etc/letsencrypt/live/{{ app_cert_names[item] }}/fullchain.pem
+  loop: "{{ app_services.keys() | list }}"
+  register: lb_certificates
+  changed_when: false
+  failed_when: false
+
+- name: Find the missing certificates and those whose domains changed
+  ansible.builtin.set_fact:
+    lb_tls_present: "{{ lb_certificates.results | selectattr('rc', 'equalto', 0) | map(attribute='item') | list }}"
+    lb_tls_outdated: >-
+      {%- set outdated = [] -%}
+      {%- for result in lb_certificates.results -%}
+      {%-   if result.rc != 0 or (result.stdout | regex_findall('DNS:([^,\s]+)') | sort)
+                                 != (app_services[result.item].domains | sort) -%}
+      {%-     set _ = outdated.append(result.item) -%}
+      {%-   endif -%}
+      {%- endfor -%}
+      {{ outdated }}
+
+# Port 80 always answers the ACME challenge of every domain; a group without certificate yet gets no HTTPS site
+- name: Obtain the missing / changed certificates
+  when: lb_tls_outdated | length > 0
+  block:
+    - name: Render the sites, HTTPS only for the groups that already have a certificate
+      ansible.builtin.template:
+        src: site.conf.j2
+        dest: "{{ lb_site_conf }}"
+        mode: "0644"
+      vars:
+        lb_tls_groups: "{{ lb_tls_present }}"
+
+    - name: Reload Nginx with the ACME challenge of every domain
+      ansible.builtin.include_tasks: reload.yml
+
+    - name: Request the certificate from Let's Encrypt (HTTP-01, webroot)
+      ansible.builtin.command: >-
+        certbot certonly --non-interactive --agree-tos --expand
+        --webroot --webroot-path {{ lb_acme_root }}
+        --email {{ letsencrypt_email }} --cert-name {{ app_cert_names[item] }}
+        {% for domain in app_services[item].domains %}--domain {{ domain }} {% endfor %}
+        {{ '--test-cert' if letsencrypt_staging | default(false) | bool else '' }}
+      loop: "{{ lb_tls_outdated }}"
+
+- name: Reload Nginx when a renewed certificate is installed
+  ansible.builtin.copy:
+    dest: /etc/letsencrypt/renewal-hooks/deploy/reload-nginx
+    mode: "0755"
+    content: |
+      #!/bin/sh
+      # Managed by Ansible
+      nginx -t && systemctl reload nginx
+
+- name: Render the HTTPS sites
+  ansible.builtin.template:
+    src: site.conf.j2
+    dest: "{{ lb_site_conf }}"
+    mode: "0644"
+  vars:
+    lb_tls_groups: "{{ app_services.keys() | list }}"
+  notify: Reload nginx
+
+- name: Start Nginx on boot
+  ansible.builtin.service:
+    name: nginx
+    state: started
+    enabled: true
+
+- name: Enable the Certbot renewal timer (Certbot installed by this role; snap Certbot has its own timer)
+  ansible.builtin.service:
+    name: certbot.timer
+    state: started
+    enabled: true
+  when: "'certbot' in lb_missing_packages"

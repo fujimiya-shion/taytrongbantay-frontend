@@ -1,0 +1,84 @@
+# Renders the deploy templates with an inventory and fake settings (no server, no secret), for render-check.sh.
+# Also runs the inventory checks of the preflight (layout.yml, site_hosts.yml).
+- name: Render the deploy templates
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  vars_files: [../ansible/vars/deploy.yml]
+  vars:
+    out: "{{ render_dir }}"
+    app_env_name: test
+    app_image: ghcr.io/fujimiya-shion/taytrongbantay-frontend
+    app_version: 0.1.0-abcd123
+  tasks:
+    - name: Fake validated environment file (SITE_HOSTS_<SITE> = domains of the groups serving SITE)
+      ansible.builtin.set_fact:
+        app_env:
+          env: >-
+            {{ {'BACKEND_URL': 'https://api.example.com/a b', 'BACKEND_API_PREFIX': '/api/v1', 'BACKEND_TIMEOUT_MS': '15000',
+                'GATEWAY_GUARD_TTL_SECONDS': '7200'} | combine(app_fake_site_hosts) }}
+          secrets: {GATEWAY_GUARD_SECRET: "p@ss: 'x\"0123456789abcdef0123456789abcdef"}
+          deploy: {}
+          errors: []
+      vars:
+        app_fake_site_hosts: >-
+          {%- set hosts = {} -%}
+          {%- for group, service in app_services.items() -%}
+          {%-   for site in (service.sites | default('all')).split(',') if site != 'all' -%}
+          {%-     set key = 'SITE_HOSTS_' ~ (site | regex_replace('[^A-Za-z0-9]+', '_') | upper) -%}
+          {%-     set _ = hosts.update({key: ((hosts[key].split(',') if key in hosts else []) + service.domains) | join(',')}) -%}
+          {%-   endfor -%}
+          {%- endfor -%}
+          {{ hosts }}
+
+    - name: Inventory checks of the preflight
+      ansible.builtin.include_tasks: ../ansible/roles/preflight/tasks/layout.yml
+
+    - name: SITE_HOSTS checks of the preflight
+      ansible.builtin.include_tasks: ../ansible/roles/preflight/tasks/site_hosts.yml
+
+    - name: Same facts as the app role
+      ansible.builtin.include_tasks: ../ansible/roles/app/tasks/targets.yml
+
+    - name: Write the instances and their targets (inspected by render-check.sh)
+      ansible.builtin.copy:
+        dest: "{{ out }}/targets.json"
+        content: "{{ {'instances': app_instances, 'targets': app_targets, 'certs': app_cert_names} | to_nice_json }}\n"
+        mode: "0644"
+
+    - name: Render the stack (first instance on the target, the others on an older image without secrets)
+      ansible.builtin.template:
+        src: ../ansible/roles/app/templates/stack.yml.j2
+        dest: "{{ out }}/stack.yml"
+        mode: "0644"
+      vars:
+        app_first: "{{ (app_instances.keys() | list)[0] }}"
+        app_stack_specs: >-
+          {%- set specs = {} -%}
+          {%- for name, target in app_targets.items() -%}
+          {%-   set _ = specs.update({name: target if name == app_first
+                  else target | combine({'image': app_image ~ ':0.0.9', 'secrets': {}})}) -%}
+          {%- endfor -%}
+          {{ specs }}
+
+    - name: Render the upstreams with the first instance drained
+      ansible.builtin.template:
+        src: ../ansible/roles/nginx/templates/upstreams.conf.j2
+        dest: "{{ out }}/upstreams.conf"
+        mode: "0644"
+      vars:
+        lb_down_nodes: ["{{ (app_instances.keys() | list)[0] }}"]
+
+    - name: Render the sites (no certificate, every certificate, only the first group's)
+      ansible.builtin.template:
+        src: ../ansible/roles/nginx/templates/site.conf.j2
+        dest: "{{ out }}/site-{{ item.name }}.conf"
+        mode: "0644"
+      loop:
+        - {name: http, tls: []}
+        - {name: https, tls: "{{ app_services.keys() | list }}"}
+        - {name: partial, tls: "{{ (app_services.keys() | list)[:1] }}"}
+      loop_control:
+        label: "{{ item.name }}"
+      vars:
+        lb_tls_groups: "{{ item.tls }}"
