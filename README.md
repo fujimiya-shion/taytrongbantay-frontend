@@ -1,5 +1,7 @@
 # Tay Trong Bàn Tay — Frontend
 
+[![CI](https://github.com/fujimiya-shion/taytrongbantay-frontend/actions/workflows/ci.yml/badge.svg?branch=develop)](https://github.com/fujimiya-shion/taytrongbantay-frontend/actions/workflows/ci.yml)
+
 Frontend Next.js của nền tảng **Tay Trong Bàn Tay**. **Một repo, một Docker image, phục vụ nhiều domain**:
 
 | Site (= domain production) | Dev | Nội dung hiện tại |
@@ -702,6 +704,9 @@ curl -s http://localhost:3000/healthz            # {"status":"ok"}
 - Commit theo Conventional Commits: `feat(health): …`, `fix(gateway): …`. PR vào `develop`, body có `Closes #<n>`.
 - **Không** gắn `Co-Authored-By` của Claude hay bất kỳ AI nào, không có dòng "Generated with …".
 - Không commit `.env*` (trừ `.env.example`).
+- Ticket mới: template **Task (frontend)** hoặc **Bug report** (`.github/ISSUE_TEMPLATE/`); User Story, Epic, quyết định
+  (DEC-xx) nằm ở repo backend. PR điền theo `.github/pull_request_template.md`.
+- Dependabot mở PR cập nhật dependency (minor / patch) mỗi thứ Hai vào `develop`; nâng major làm tay.
 - AI agent (Claude Code…) dùng bộ skill trong `.claude/skills/`: `implement-ticket`, `scaffold-feature`, `api-integration`,
   `add-site`, `i18n`, `write-tests`.
 
