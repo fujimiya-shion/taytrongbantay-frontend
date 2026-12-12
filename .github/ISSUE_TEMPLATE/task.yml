@@ -1,0 +1,57 @@
+name: Task (frontend)
+description: A frontend task, usually a sub-issue of a User Story in the backend repo.
+title: "[TASK-XX.YY.Z][FE] "
+labels: ["type: task", "area: frontend"]
+body:
+  - type: input
+    id: story
+    attributes:
+      label: User Story
+      description: Parent story, e.g. fujimiya-shion/taytrongbantay-backend#33
+      placeholder: fujimiya-shion/taytrongbantay-backend#
+    validations:
+      required: true
+  - type: dropdown
+    id: priority
+    attributes:
+      label: Priority
+      options: [P0, P1, P2, P3]
+    validations:
+      required: true
+  - type: dropdown
+    id: size
+    attributes:
+      label: Size
+      options: [XS, S, M, L, XL]
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: Description
+      description: What to build and why. Link the BRD section, design or backend API if any.
+    validations:
+      required: true
+  - type: textarea
+    id: todo
+    attributes:
+      label: To do
+      value: |
+        - [ ]
+    validations:
+      required: true
+  - type: textarea
+    id: done
+    attributes:
+      label: Done when
+      value: |
+        - [ ]
+        - [ ] Lint, typecheck, test, build green
+        - [ ] PR reviewed
+    validations:
+      required: true
+  - type: textarea
+    id: related
+    attributes:
+      label: Related
+      description: Related issues, backend tasks, decisions (DEC-xx).

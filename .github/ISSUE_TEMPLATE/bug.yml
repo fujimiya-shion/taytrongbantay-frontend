@@ -1,0 +1,55 @@
+name: Bug report
+description: Something on a frontend site does not work as expected.
+title: "[BUG][FE] "
+labels: ["bug", "area: frontend"]
+body:
+  - type: dropdown
+    id: site
+    attributes:
+      label: Site
+      options:
+        - quiz.taytrongbantay.com
+        - taytrongbantay.com
+        - Shared / all sites
+    validations:
+      required: true
+  - type: dropdown
+    id: environment
+    attributes:
+      label: Environment
+      options: [Local (next dev), Staging, Production]
+    validations:
+      required: true
+  - type: input
+    id: url
+    attributes:
+      label: URL
+      placeholder: https://quiz.taytrongbantay.com/...
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      value: |
+        1.
+        2.
+        3.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual
+      description: Include screenshots, console errors, the API error code if shown.
+    validations:
+      required: true
+  - type: input
+    id: device
+    attributes:
+      label: Device / browser
+      placeholder: e.g. Android 14, Chrome 131; Windows 11, Edge
