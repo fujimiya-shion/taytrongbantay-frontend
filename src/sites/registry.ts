@@ -20,9 +20,18 @@ export const SITE_DEFINITIONS = Object.fromEntries(SITES.map((site) => [site.key
 
 /**
  * Dev: host không khớp site nào (`localhost`, `127.0.0.1`, IP LAN…) → site này, trừ khi đặt env `DEV_SITE`.
- * Production không có fallback: host lạ → 404.
+ * Production không có fallback: host lạ → trang 404 (`UNKNOWN_HOST_NOT_FOUND_SITE`), không phục vụ site nào.
  */
 export const DEFAULT_DEV_SITE: SiteKey = "taytrongbantay.com";
+
+/**
+ * Production: host không khớp site nào (vd `localhost`, IP, domain lạ trỏ vào server) KHÔNG được phục vụ site nào,
+ * chỉ hiện trang 404 có giao diện của site này (status vẫn 404) thay vì body rỗng.
+ */
+export const UNKNOWN_HOST_NOT_FOUND_SITE: SiteKey = "taytrongbantay.com";
+
+/** Đường dẫn nội bộ không khớp route nào: proxy rewrite host lạ tới đây để Next render `app/not-found.tsx`. */
+export const UNKNOWN_HOST_PATH = "/__unknown-host";
 
 /**
  * Hậu tố env của một site: domain viết hoa, ký tự không phải chữ/số → `_`.

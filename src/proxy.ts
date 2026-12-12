@@ -5,7 +5,7 @@ import { applyGuardCookies } from "@/server/security/gateway-cookies";
 import { GUARD_COOKIE } from "@/lib/http/gateway-constants";
 import { issueGuard, verifyGuard } from "@/server/security/gateway-guard";
 import { isDocumentNavigation } from "@/server/security/gateway-request-inspector";
-import { resolveSite, SITE_HEADER } from "@/sites/registry";
+import { resolveSite, SITE_HEADER, UNKNOWN_HOST_NOT_FOUND_SITE, UNKNOWN_HOST_PATH } from "@/sites/registry";
 import { siteResolverEnv } from "@/sites/site-env";
 
 /**
@@ -23,7 +23,7 @@ export function proxy(request: NextRequest): NextResponse {
     }
 
     const site = resolveSite(request.headers.get("host"), siteResolverEnv());
-    if (!site) return new NextResponse(null, { status: 404 });
+    if (!site) return unknownHostNotFound(request);
 
     // Đích rewrite dựng trên `request.url` (= initURL của server) để luôn là rewrite NỘI BỘ.
     const { pathname, search } = request.nextUrl;
@@ -46,6 +46,17 @@ export function proxy(request: NextRequest): NextResponse {
     }
 
     return response;
+}
+
+/**
+ * Host không thuộc site nào (production): không phục vụ trang nào của site, chỉ render trang 404 có giao diện
+ * (`app/not-found.tsx` chọn theo `SITE_HEADER`) — rewrite tới đường dẫn không có route nên status luôn là 404.
+ * Không cấp guard cookie: host này không gọi được gateway `/api`.
+ */
+function unknownHostNotFound(request: NextRequest): NextResponse {
+    const headers = new Headers(request.headers);
+    headers.set(SITE_HEADER, UNKNOWN_HOST_NOT_FOUND_SITE);
+    return NextResponse.rewrite(new URL(UNKNOWN_HOST_PATH, request.url), { request: { headers } });
 }
 
 export const config = {
