@@ -95,11 +95,12 @@ src/
    └─ <domain>/            ── MINI PROJECT của một site ──
       ├─ site.config.ts    key, host mặc định, namespace message — THUẦN dữ liệu (proxy đọc), không React/antd
       ├─ providers/        design-tokens.ts (nguồn token duy nhất), theme.ts (antd), fonts.ts, site-providers.tsx
-      ├─ ioc/              tokens.ts, module.ts (binding), client.ts, server.ts (resolver)
+      ├─ ioc/              tokens.ts, module.ts (binding), data-sources.ts (mock ⇄ api), client.ts, server.ts (resolver)
       ├─ constants/        endpoints.ts — toàn bộ endpoint site dùng
       ├─ entities/         *.entity.ts
       ├─ dtos/             request/response DTO
       ├─ repositories/<x>/ x.repository.interface.ts + x.repository.ts + x.repository.test.ts (cùng thư mục)
+      │                    (+ mock-x.repository.ts + x.mock.ts khi backend chưa có endpoint)
       ├─ features/<x>/     components/, stores/, hooks/, lib/ — UI + state của một nghiệp vụ/màn
       ├─ components/ hooks/ stores/   dùng chung giữa các feature của site
       └─ messages/<locale>/
@@ -144,6 +145,11 @@ Server → Client: entity.serialize() → props Serialized<E> → EntityMapper.d
   `ioc/client.ts` (`createClientResolver`, singleton theo tab) và `ioc/server.ts` (`createServerResolver`, React `cache`
   → container mới mỗi request, `server-only`). `lib/ioc`, `server/ioc` chỉ dựng container lõi, không biết site.
 - Thêm repository = thư mục `repositories/<x>/` (interface + cài đặt + test) + token + bind trong `ioc/module.ts` của site.
+- **Backend chưa có endpoint → mock bằng repository, không mock trong component/`lib`.** Cạnh `x.repository.ts` (gọi API) đặt
+  `mock-x.repository.ts` (`MockXRepository implements IXRepository`) + `x.mock.ts` (dữ liệu giả, viết đúng dạng JSON backend
+  snake_case, map qua `EntityMapper` như thật). Nguồn của từng repository khai báo ở `ioc/data-sources.ts`
+  (`"mock"` | `"api"`), `ioc/module.ts` bind bằng `bindDataSource` (`lib/ioc/data-source.ts`) → đổi một dòng là chuyển cả client
+  lẫn server. Store / component chỉ biết interface, không biết đang dùng mock. Backend xong → đổi `"api"`, test, xóa mock.
 - Chuỗi decorator (ngoài → trong): client `ErrorNormalizing → Retry → Csrf → Timing → Axios`;
   server `ErrorNormalizing → Retry → Logging(dev) → Timing → Fetch`.
 

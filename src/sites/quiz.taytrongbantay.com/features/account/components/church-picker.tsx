@@ -2,22 +2,13 @@
 
 import { Input, Select } from "antd";
 import { useTranslations } from "next-intl";
-import { useMemo, useState } from "react";
+import { useEffect } from "react";
 
+import { useChurchPickerStore } from "../stores/church-picker.store";
 import { CHURCH_OTHER_MAX } from "../lib/validation";
 import { EMPTY_CHURCH_SELECTION, type ChurchSelection } from "../lib/church-selection";
-import { MOCK_CHURCHES, MOCK_PROVINCES } from "../lib/mock-churches";
 
 const OTHER = "other";
-
-/** Bỏ dấu tiếng Việt để tìm "an phu" vẫn ra "An Phú". */
-const fold = (text: string) =>
-    text
-        .normalize("NFD")
-        .replace(/\p{M}/gu, "")
-        .replace(/đ/g, "d")
-        .replace(/Đ/g, "D")
-        .toLowerCase();
 
 interface Props {
     id?: string;
@@ -26,28 +17,42 @@ interface Props {
 }
 
 /**
- * Ô chọn Hội thánh (#17): lọc theo Tỉnh/Thành, tìm theo tên (không dấu cũng được), hoặc chọn "Khác" và nhập tên.
- * Hiện dùng DỮ LIỆU GIẢ (`lib/mock-churches.ts`); #17 thay bằng API tìm kiếm có phân trang.
+ * Ô chọn Hội thánh (#17): lọc theo Tỉnh/Thành, tìm theo tên (repository tìm, không dấu vẫn khớp), hoặc chọn "Khác".
+ * Dữ liệu qua `useChurchPickerStore` → `IChurchRepository` (mock hoặc API theo `ioc/data-sources.ts`).
  * Là control của `Form.Item` (nhận `value` / `onChange`).
  */
 export function ChurchPicker({ id, value = EMPTY_CHURCH_SELECTION, onChange }: Props) {
     const t = useTranslations("quiz.church");
-    // Bộ lọc tỉnh chỉ là state UI của ô chọn (không phải dữ liệu form) → useState.
-    const [province, setProvince] = useState<string | null>(null);
+    const { provinces, province, results, selected, loading, init, setProvince, search, select, reset } = useChurchPickerStore();
     const isOther = value.churchOther !== null;
 
-    const options = useMemo(
-        () => [
-            ...MOCK_CHURCHES.filter((church) => !province || church.province === province).map((church) => ({
-                value: church.id,
-                label: church.name,
-                searchText: fold(`${church.name} ${church.province}`),
-                description: `${t(`level.${church.level}`)} · ${church.province}`,
-            })),
-            { value: OTHER, label: t("church.other"), searchText: fold(t("church.other")), description: "" },
-        ],
-        [province, t],
-    );
+    // Nạp một lần khi mở ô chọn; Hội thánh có sẵn trong form (trang hồ sơ) được tải để hiện tên.
+    const initialChurchId = value.churchId;
+    useEffect(() => {
+        void init(initialChurchId);
+        return reset;
+        // eslint-disable-next-line react-hooks/exhaustive-deps -- chỉ nạp lúc mount
+    }, []);
+
+    const churches = selected && !results.some((church) => church.id === selected.id) ? [selected, ...results] : results;
+    const options = [
+        ...churches.map((church) => ({
+            value: church.id,
+            label: church.name,
+            description: `${t(`level.${church.level}`)} · ${church.province}`,
+        })),
+        { value: OTHER, label: t("church.other"), description: "" },
+    ];
+
+    const handleChange = (next: number | string) => {
+        if (next === OTHER) {
+            void select(null);
+            onChange?.({ churchId: null, churchOther: "" });
+            return;
+        }
+        void select(Number(next));
+        onChange?.({ churchId: Number(next), churchOther: null });
+    };
 
     return (
         <div className="flex flex-col gap-3">
@@ -57,19 +62,18 @@ export function ChurchPicker({ id, value = EMPTY_CHURCH_SELECTION, onChange }: P
                     aria-label={t("province.label")}
                     placeholder={t("province.placeholder")}
                     value={province ?? undefined}
-                    onChange={(next) => setProvince(next ?? null)}
-                    options={MOCK_PROVINCES.map((name) => ({ value: name, label: name }))}
+                    onChange={(next) => void setProvince(next ?? null)}
+                    options={provinces.map((name) => ({ value: name, label: name }))}
                 />
                 <Select<number | string>
                     id={id}
-                    showSearch={{ filterOption: (input, option) => (option?.searchText ?? "").includes(fold(input)) }}
+                    showSearch={{ filterOption: false, onSearch: (query) => void search(query) }}
+                    loading={loading}
                     aria-label={t("church.label")}
                     placeholder={t("church.placeholder")}
                     notFoundContent={t("church.notFound")}
                     value={isOther ? OTHER : (value.churchId ?? undefined)}
-                    onChange={(next) =>
-                        onChange?.(next === OTHER ? { churchId: null, churchOther: "" } : { churchId: Number(next), churchOther: null })
-                    }
+                    onChange={handleChange}
                     options={options}
                     optionRender={(option) => (
                         <span className="flex flex-col py-0.5">

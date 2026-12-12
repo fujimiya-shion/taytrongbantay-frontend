@@ -7,7 +7,7 @@ import { useTranslations } from "next-intl";
 import { useNotifier } from "@/shared/hooks/use-notifier";
 
 import { useAccountRules } from "../hooks/use-account-rules";
-import { AccountType } from "../lib/account-type";
+import { AccountType } from "@/sites/quiz.taytrongbantay.com/entities/account.entity";
 import { AccountTypeField } from "./account-type-field";
 import { AuthCard } from "./auth-card";
 

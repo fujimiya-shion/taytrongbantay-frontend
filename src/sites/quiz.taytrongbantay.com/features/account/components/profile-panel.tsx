@@ -2,20 +2,23 @@
 
 import { Button, Descriptions, Form, Input } from "antd";
 import { useTranslations } from "next-intl";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
+import { dmyDate } from "@/lib/mapping/transformers";
 import { useNotifier } from "@/shared/hooks/use-notifier";
+import { ErrorState } from "@/sites/quiz.taytrongbantay.com/components/error-state";
+import { PageSkeleton } from "@/sites/quiz.taytrongbantay.com/components/page-skeleton";
 import { PageHeader } from "@/sites/quiz.taytrongbantay.com/components/page-header";
 import { Panel } from "@/sites/quiz.taytrongbantay.com/components/panel";
 
 import { useAccountRules } from "../hooks/use-account-rules";
-import { MOCK_PROFILE } from "../lib/mock-profile";
+import { useProfileStore } from "../stores/profile.store";
 import { BirthDateInput } from "./birth-date-input";
 import { ChurchPicker } from "./church-picker";
 
 /**
- * Trang hồ sơ (#16) — UI với DỮ LIỆU GIẢ: xem / sửa thông tin (trừ email, vai trò) + đổi mật khẩu.
- * Khi nối API: hồ sơ lấy ở Server Component, truyền `Serialized<Profile>` xuống; lưu / đổi mật khẩu qua store.
+ * Trang hồ sơ (#16): xem / sửa thông tin (trừ email, vai trò) + đổi mật khẩu.
+ * Dữ liệu qua `useProfileStore` → `IAccountRepository` (mock hoặc API theo `ioc/data-sources.ts`); lưu / đổi mật khẩu chưa nối API.
  */
 export function ProfilePanel() {
     const t = useTranslations("quiz.profile");
@@ -25,9 +28,25 @@ export function ProfilePanel() {
     const notifier = useNotifier();
     // Bật / tắt chế độ sửa: state UI cục bộ.
     const [editing, setEditing] = useState(false);
-    const profile = MOCK_PROFILE;
+    const { account, church, error, load, reset } = useProfileStore();
+
+    useEffect(() => {
+        void load();
+        return reset;
+    }, [load, reset]);
 
     const comingSoon = () => notifier.info(tStates("comingSoon"));
+
+    if (error) return <ErrorState onRetry={() => void load()} />;
+    if (!account) return <PageSkeleton />;
+
+    const formValues = {
+        email: account.email,
+        fullName: account.fullName,
+        church: { churchId: account.churchId, churchOther: account.churchOther },
+        birthDate: account.birthDate ? String(dmyDate.toPlain(account.birthDate)) : "",
+    };
+    const churchName = church?.name ?? account.churchOther ?? "";
 
     return (
         <>
@@ -42,7 +61,7 @@ export function ProfilePanel() {
                         <Form
                             layout="vertical"
                             requiredMark={false}
-                            initialValues={profile}
+                            initialValues={formValues}
                             onFinish={() => {
                                 comingSoon();
                                 setEditing(false);
@@ -71,11 +90,11 @@ export function ProfilePanel() {
                         <Descriptions
                             column={1}
                             items={[
-                                { key: "fullName", label: tAuth("fields.fullName"), children: profile.fullName },
-                                { key: "email", label: tAuth("fields.email"), children: profile.email },
-                                { key: "accountType", label: t("info.accountType"), children: tAuth(`accountType.${profile.accountType}`) },
-                                { key: "church", label: tAuth("fields.church"), children: profile.churchName },
-                                { key: "birthDate", label: tAuth("fields.birthDate"), children: profile.birthDate },
+                                { key: "fullName", label: tAuth("fields.fullName"), children: account.fullName },
+                                { key: "email", label: tAuth("fields.email"), children: account.email },
+                                { key: "accountType", label: t("info.accountType"), children: tAuth(`accountType.${account.accountType}`) },
+                                { key: "church", label: tAuth("fields.church"), children: churchName },
+                                { key: "birthDate", label: tAuth("fields.birthDate"), children: formValues.birthDate },
                             ]}
                         />
                     )}
