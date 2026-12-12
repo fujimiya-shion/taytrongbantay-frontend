@@ -5,7 +5,7 @@ Frontend Next.js của nền tảng **Tay Trong Bàn Tay**. **Một repo, một 
 | Site (= domain production) | Dev | Nội dung hiện tại |
 |---|---|---|
 | `taytrongbantay.com` | http://taytrongbantay.localhost:3000 | Chưa có trang: mọi URL trả 404 "chú chiên lạc đường" |
-| `quiz.taytrongbantay.com` | http://quiz.localhost:3000 | Trang welcome + `/health` (trạng thái backend, minh họa trọn luồng kiến trúc) |
+| `quiz.taytrongbantay.com` | http://quiz.localhost:3000 | Trang chủ (vào phòng), màn tài khoản (UI), `/health` (trạng thái backend), `/_ui` (bộ UI, chỉ dev) |
 | `teacher.taytrongbantay.com`… | | Sau này, thêm bằng skill [`add-site`](.claude/skills/add-site/SKILL.md) |
 
 Backend: [taytrongbantay-backend](https://github.com/fujimiya-shion/taytrongbantay-backend) (Laravel 13, REST `/api/v1`).
@@ -80,7 +80,7 @@ npm run dev
 
 | Địa chỉ | Kết quả mong đợi |
 |---|---|
-| http://quiz.localhost:3000 | Trang welcome của site quiz |
+| http://quiz.localhost:3000 | Trang chủ site quiz (`/_ui`: xem bộ UI khi dev) |
 | http://quiz.localhost:3000/health | Thẻ "Trạng thái hệ thống", nguồn "Máy chủ frontend → backend". Bấm "Kiểm tra lại" thì nguồn đổi sang "Trình duyệt → gateway → backend" |
 | http://taytrongbantay.localhost:3000 | Trang 404 "chú chiên lạc đường" của site chính |
 | http://localhost:3000/healthz | `{"status":"ok"}` — liveness cho Docker/K8s |
@@ -249,7 +249,7 @@ src/
    ├─ taytrongbantay.com/  mini project của site chính (providers, features/not-found, messages)
    └─ quiz.taytrongbantay.com/   mini project của site quiz:
       ├─ site.config.ts    key, defaultHosts, messagesNamespace — chỉ dữ liệu (proxy đọc)
-      ├─ providers/        theme.ts (token antd), site-providers.tsx
+      ├─ providers/        design-tokens.ts (nguồn token), theme.ts (antd), fonts.ts, site-providers.tsx
       ├─ ioc/              tokens.ts, module.ts, client.ts, server.ts
       ├─ constants/        endpoints.ts — toàn bộ endpoint site dùng
       ├─ entities/         health-status.entity.ts

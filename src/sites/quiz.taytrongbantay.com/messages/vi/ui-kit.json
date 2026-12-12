@@ -1,0 +1,42 @@
+{
+  "meta": {
+    "title": "Bộ UI (dev)"
+  },
+  "title": "Bộ UI của site quiz",
+  "description": "Trang xem nhanh token và component, chỉ có ở môi trường phát triển.",
+  "sections": {
+    "colors": "Màu",
+    "typography": "Chữ",
+    "buttons": "Nút",
+    "forms": "Ô nhập",
+    "feedback": "Phản hồi đúng / sai",
+    "states": "Trạng thái",
+    "logo": "Logo",
+    "userMenu": "Menu người dùng (đã đăng nhập)",
+    "gameLayout": "Layout game",
+    "panels": "Khối (Panel)",
+    "pills": "Nhãn (Pill)",
+    "linkButtons": "Link dạng nút",
+    "headings": "Tiêu đề có nhấn"
+  },
+  "samples": {
+    "display": "Tiêu đề hiển thị",
+    "heading": "Tiêu đề mục",
+    "body": "Nội dung đoạn văn bản thường, dễ đọc trên điện thoại và máy chiếu.",
+    "muted": "Chữ phụ, dùng cho chú thích.",
+    "primary": "Nút chính",
+    "default": "Nút phụ",
+    "text": "Nút chữ",
+    "danger": "Nút nguy hiểm",
+    "disabled": "Không khả dụng",
+    "input": "Ô nhập",
+    "select": "Ô chọn",
+    "userName": "Nguyễn Văn An",
+    "openGameLayout": "Mở layout game",
+    "panel": "Nền {tone}",
+    "pill": "Nhãn",
+    "dark": "Nút tối",
+    "accent": "Nút vàng",
+    "headingRich": "Chơi quiz bằng <mark>bàn tay</mark> và <color>nụ cười</color>"
+  }
+}

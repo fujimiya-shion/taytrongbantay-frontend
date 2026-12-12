@@ -25,7 +25,7 @@ Mẫu tham chiếu: **health** của site quiz — `src/sites/quiz.taytrongbanta
 | 6 | `S/ioc/tokens.ts` + `S/ioc/module.ts` | token trong `QUIZ_TOKENS` + bind trong `quizIocModule` (một chỗ cho cả client và server) |
 | 7 | `S/features/course/stores/course.store.ts` | `useCourseStore = create(...)` + `courseStoreCreator` để test |
 | 8 | `S/features/course/components/*.tsx` | Server section (lấy dữ liệu) + Client panel (UI) |
-| 9 | `src/app/quiz.taytrongbantay.com/courses/page.tsx` | page mỏng + metadata i18n + Suspense |
+| 9 | `src/app/quiz.taytrongbantay.com/(main)/courses/page.tsx` | page mỏng + metadata i18n + Suspense; chọn route group: `(main)` (header/footer) hoặc `(play)` (game toàn màn hình) |
 | 10 | `S/messages/vi/course.json` + `S/messages/vi/index.ts` | namespace `quiz.course` |
 | 11 | `*.test.ts(x)` cạnh từng file | skill `write-tests` |
 
@@ -137,8 +137,16 @@ const error = store.refreshed ? store.error : initialErrorCode ? new ApiExceptio
 ```
 Chỉ hiển thị (không thao tác ở client) → Server Component render thẳng, không cần client panel hay store.
 Chữ qua `useTranslations("quiz.course")`. Lỗi: `<Alert title={tErrors(error.code)} />` hoặc `useNotifier().apiError(error)`.
+Khi có lỗi tải dữ liệu cả khối: `<ErrorState description={tErrors(error.code)} onRetry={() => reload(slug)} />`.
 
 ### Page
+Đặt trong route group đúng layout (AGENTS.md §15): `app/<domain>/(main)/…` cho trang thường, `(play)/…` cho game.
+Khung trang dùng component nền của site, không tự viết header / container / màu:
+```tsx
+// src/app/quiz.taytrongbantay.com/(main)/courses/[slug]/page.tsx
+import { PageContainer } from "@/sites/quiz.taytrongbantay.com/components/page-container";
+import { PageSkeleton } from "@/sites/quiz.taytrongbantay.com/components/page-skeleton";
+```
 ```tsx
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("quiz.course");
@@ -146,12 +154,17 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 export default function CoursePage({ params }: PageProps<"/quiz.taytrongbantay.com/courses/[slug]">) {
   return (
-    <Suspense fallback={<CourseDetailSkeleton />}>
-      <CourseDetailSection params={params} />
-    </Suspense>
+    <PageContainer>
+      <Suspense fallback={<PageSkeleton />}>
+        <CourseDetailSection params={params} />
+      </Suspense>
+    </PageContainer>
   );
 }
 ```
+Trong component: tiêu đề trang bằng `PageHeader` (đúng một h1), trạng thái bằng `EmptyState` / `ErrorState`, link dạng nút bằng
+`LinkButton`, màu bằng utility theo token (`text-ink`, `text-muted`, `bg-surface`, `border-line`, `text-brand-strong`) —
+không mã hex, không `text-gray-500`. Component nền mới → thêm vào trang `/_ui`.
 `params` là Promise: truyền nguyên xuống và await bên trong component nằm dưới `<Suspense>` (cacheComponents).
 
 ## Feature chỉ có ở client (form, thao tác)
