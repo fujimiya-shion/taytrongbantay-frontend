@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 
 import { useAccountRules } from "../hooks/use-account-rules";
-import { AccountType } from "../lib/account-type";
+import { AccountType } from "@/sites/quiz.taytrongbantay.com/entities/account.entity";
 import { EMPTY_CHURCH_SELECTION, type ChurchSelection } from "../lib/church-selection";
 import { AccountTypeField } from "./account-type-field";
 import { AuthCard } from "./auth-card";

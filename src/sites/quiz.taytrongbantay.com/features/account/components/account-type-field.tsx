@@ -3,7 +3,7 @@
 import { Radio, Segmented } from "antd";
 import { useTranslations } from "next-intl";
 
-import { ACCOUNT_TYPES, type AccountType } from "../lib/account-type";
+import { ACCOUNT_TYPES, type AccountType } from "@/sites/quiz.taytrongbantay.com/entities/account.entity";
 
 interface Props {
     value?: AccountType;

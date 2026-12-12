@@ -22,7 +22,8 @@ Mẫu tham chiếu: **health** của site quiz — `src/sites/quiz.taytrongbanta
 | 3 | `S/dtos/*.dto.ts` (nếu cần) | body request / response không phải entity (phân trang…) |
 | 4 | `S/repositories/course/course.repository.interface.ts` | `ICourseRepository`, trả `Promise<ApiResult<T>>` |
 | 5 | `S/repositories/course/course.repository.ts` | `extends BaseRepository implements ICourseRepository` |
-| 6 | `S/ioc/tokens.ts` + `S/ioc/module.ts` | token trong `QUIZ_TOKENS` + bind trong `quizIocModule` (một chỗ cho cả client và server) |
+| 5b | `S/repositories/course/mock-course.repository.ts` + `course.mock.ts` (chỉ khi backend chưa có endpoint) | `MockCourseRepository implements ICourseRepository`, dữ liệu dạng JSON backend → `EntityMapper` |
+| 6 | `S/ioc/tokens.ts` + `S/ioc/module.ts` (+ `S/ioc/data-sources.ts` nếu có mock) | token trong `QUIZ_TOKENS` + bind trong `quizIocModule` (một chỗ cho cả client và server) |
 | 7 | `S/features/course/stores/course.store.ts` | `useCourseStore = create(...)` + `courseStoreCreator` để test |
 | 8 | `S/features/course/components/*.tsx` | Server section (lấy dữ liệu) + Client panel (UI) |
 | 9 | `src/app/quiz.taytrongbantay.com/(main)/courses/page.tsx` | page mỏng + metadata i18n + Suspense; chọn route group: `(main)` (header/footer) hoặc `(play)` (game toàn màn hình) |
@@ -90,6 +91,32 @@ export const quizIocModule: IocModule = (container) => {
     container.bind(QUIZ_TOKENS.CourseRepository, (c) => new CourseRepository(c.resolve(TOKENS.HttpClient)));
 };
 ```
+
+**Backend chưa có endpoint** → thêm `MockCourseRepository` cạnh `CourseRepository` và chọn nguồn ở `data-sources.ts`:
+```ts
+// S/repositories/course/course.mock.ts — dữ liệu giả đúng dạng JSON backend (snake_case)
+export const COURSE_FIXTURES = [{ id: 1, slug: "nhap-mon", title: "Nhập môn", published_at: "2026-12-01T00:00:00Z" }];
+
+// S/repositories/course/mock-course.repository.ts
+export class MockCourseRepository implements ICourseRepository {
+    constructor(private readonly latencyMs = 0) {}
+
+    async list(): Promise<ApiResult<Course[]>> {
+        await simulateLatency(this.latencyMs);
+        return ApiResult.success(EntityMapper.toEntityList(Course, COURSE_FIXTURES));
+    }
+}
+
+// S/ioc/data-sources.ts — đổi "mock" ⇄ "api" một dòng
+export const QUIZ_DATA_SOURCES = { course: "mock" } satisfies Record<string, DataSource>;
+
+// S/ioc/module.ts
+bindDataSource(container, QUIZ_TOKENS.CourseRepository, QUIZ_DATA_SOURCES.course, {
+    api: (c) => new CourseRepository(c.resolve(TOKENS.HttpClient)),
+    mock: () => new MockCourseRepository(MOCK_LATENCY_MS),
+});
+```
+Không đặt dữ liệu giả trong component, `features/<x>/lib/` hay `lib/`. Test cả hai cài đặt trong `course.repository.test.ts`.
 Client dùng `resolveQuizClient` (`S/ioc/client.ts`), Server Component dùng `resolveQuizServer` (`S/ioc/server.ts`).
 
 ### Store (cách shining: `create()`, không Context)
