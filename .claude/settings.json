@@ -4,5 +4,8 @@
     "commit": "",
     "pr": ""
   },
-  "includeCoAuthoredBy": false
+  "includeCoAuthoredBy": false,
+  "enabledPlugins": {
+    "stark@anthropic-plugin-directory": true
+  }
 }
