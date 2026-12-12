@@ -53,24 +53,24 @@ export function HealthStatusPanel({ initialStatus, initialErrorCode }: HealthSta
 
     const items: DescriptionsProps["items"] = status
         ? [
-                {
-                    key: "state",
-                    label: t("fields.state"),
-                    children: <Tag color={status.isUp ? "success" : "error"}>{t(`state.${status.state}`)}</Tag>,
-                },
-                { key: "httpStatus", label: t("fields.httpStatus"), children: status.httpStatus ?? t("unknown") },
-                {
-                    key: "latency",
-                    label: t("fields.latency"),
-                    children: status.latencyMs === null ? t("unknown") : t("latencyValue", { ms: status.latencyMs }),
-                },
-                {
-                    key: "checkedAt",
-                    label: t("fields.checkedAt"),
-                    children: format.dateTime(status.checkedAt, { dateStyle: "short", timeStyle: "medium" }),
-                },
-                { key: "source", label: t("fields.source"), children: t(`source.${source}`) },
-            ]
+            {
+                key: "state",
+                label: t("fields.state"),
+                children: <Tag color={status.isUp ? "success" : "error"}>{t(`state.${status.state}`)}</Tag>,
+            },
+            { key: "httpStatus", label: t("fields.httpStatus"), children: status.httpStatus ?? t("unknown") },
+            {
+                key: "latency",
+                label: t("fields.latency"),
+                children: status.latencyMs === null ? t("unknown") : t("latencyValue", { ms: status.latencyMs }),
+            },
+            {
+                key: "checkedAt",
+                label: t("fields.checkedAt"),
+                children: format.dateTime(status.checkedAt, { dateStyle: "short", timeStyle: "medium" }),
+            },
+            { key: "source", label: t("fields.source"), children: t(`source.${source}`) },
+        ]
         : [];
 
     return (

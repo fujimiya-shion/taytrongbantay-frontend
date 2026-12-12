@@ -23,21 +23,21 @@ export interface NestedOptions {
 
 export type FieldMetadata =
     | {
-            kind: "field";
-            property: string;
-            source: string;
-            type?: PrimitiveType;
-            transformer?: FieldTransformer;
-            defaultValue: unknown;
-        }
+        kind: "field";
+        property: string;
+        source: string;
+        type?: PrimitiveType;
+        transformer?: FieldTransformer;
+        defaultValue: unknown;
+    }
     | {
-            kind: "nested";
-            property: string;
-            source: string;
-            entity: () => EntityClass;
-            array: boolean;
-            defaultValue: unknown;
-        };
+        kind: "nested";
+        property: string;
+        source: string;
+        entity: () => EntityClass;
+        array: boolean;
+        defaultValue: unknown;
+    };
 
 const FIELDS_KEY = Symbol("ttbt:entity:fields");
 

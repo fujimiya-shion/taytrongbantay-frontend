@@ -651,7 +651,8 @@ DEV_SITE=quiz.taytrongbantay.com npm run dev     # localhost trần / IP LAN hi�
 **Kiểm tra trước khi báo xong / mở PR** (CI chạy đúng bốn lệnh này):
 
 ```bash
-npm run lint         # ESLint: chữ hardcode, import sai tầng hoặc chéo site, axios ngoài lib/http
+npm run lint         # ESLint: chữ hardcode, import sai tầng hoặc chéo site, axios ngoài lib/http, format (thụt lề 4 dấu cách)
+npm run lint:fix     # tự sửa lỗi format
 npm run typecheck    # next typegen (type route, PageProps/LayoutProps) + tsc --noEmit
 npm test             # Vitest
 npm run build        # build production (standalone)

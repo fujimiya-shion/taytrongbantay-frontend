@@ -7,6 +7,7 @@
         "build": "next build",
         "start": "next start",
         "lint": "eslint .",
+        "lint:fix": "eslint . --fix",
         "typecheck": "next typegen && tsc --noEmit",
         "test": "vitest run",
         "test:watch": "vitest",
@@ -25,6 +26,7 @@
         "zustand": "^5.1.0"
     },
     "devDependencies": {
+        "@stylistic/eslint-plugin": "^6.1.0",
         "@tailwindcss/turbopack": "4.3.3",
         "@testing-library/dom": "^10.4.2",
         "@testing-library/react": "^16.3.3",

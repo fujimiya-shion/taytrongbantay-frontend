@@ -55,7 +55,8 @@ Tài liệu cho người: `README.md`. Deploy: `docs/deploy.md`. Skill dùng chu
 
 ```bash
 npm run dev          # next dev (cần .env.local, xem .env.example)
-npm run lint         # eslint (gồm rule cấm chữ hardcode trong JSX)
+npm run lint         # eslint (gồm rule cấm chữ hardcode trong JSX + format thụt lề 4 dấu cách)
+npm run lint:fix     # eslint --fix: tự sửa format (thụt lề, khoảng trắng cuối dòng…)
 npm run typecheck    # next typegen && tsc --noEmit
 npm test             # vitest
 npm run build        # next build (output standalone)
@@ -226,8 +227,9 @@ Server → Client: entity.serialize() → props Serialized<E> → EntityMapper.d
   store `*.store.ts` (hook `useXStore`), test `*.test.ts(x)` cạnh file được test.
 - Thư mục site và route site đặt đúng tên domain (`sites/quiz.taytrongbantay.com/`, `app/quiz.taytrongbantay.com/`).
 - Interface repository tiền tố `I` (`IHealthRepository`). Component PascalCase, file kebab-case.
-- Định dạng: thụt lề **4 dấu cách** cho mọi file code / JSON / CSS (YAML, template Ansible: 2) — cấu hình ở `.editorconfig`
-  và `.vscode/settings.json`. Không dùng tab.
+- Định dạng (cả team bắt buộc): thụt lề **4 dấu cách** cho mọi file code / JSON / CSS (YAML, template Ansible: 2), không tab,
+  không khoảng trắng cuối dòng. Editor: `.editorconfig` + `.vscode/settings.json`. TS/TSX/JS được ESLint `@stylistic` kiểm tra
+  trong `npm run lint` (CI chặn PR sai format) — sửa nhanh bằng `npm run lint:fix`.
 
 ## 13. Test
 

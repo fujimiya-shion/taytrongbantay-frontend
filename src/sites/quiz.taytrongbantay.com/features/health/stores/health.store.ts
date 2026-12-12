@@ -31,25 +31,25 @@ const initialState: HealthState = { status: null, loading: false, error: null, r
 /** Tách khỏi `create` để test với repository giả (`createStore` của zustand/vanilla), không cần React/IoC. */
 export const healthStoreCreator =
     (getRepository: () => IHealthRepository): StateCreator<HealthStore> =>
-    (set, get) => ({
-        ...initialState,
+        (set, get) => ({
+            ...initialState,
 
-        async refresh() {
-            if (get().loading) return;
-            set({ loading: true, error: null });
+            async refresh() {
+                if (get().loading) return;
+                set({ loading: true, error: null });
 
-            const result = await getRepository().check();
-            set(
-                result.ok
-                    ? { status: result.data, loading: false, refreshed: true }
-                    : { error: result.error, loading: false, refreshed: true },
-            );
-        },
+                const result = await getRepository().check();
+                set(
+                    result.ok
+                        ? { status: result.data, loading: false, refreshed: true }
+                        : { error: result.error, loading: false, refreshed: true },
+                );
+            },
 
-        reset() {
-            set(initialState);
-        },
-    });
+            reset() {
+                set(initialState);
+            },
+        });
 
 export const useHealthStore = create<HealthStore>()(
     healthStoreCreator(() => resolveQuizClient(QUIZ_TOKENS.HealthRepository)),

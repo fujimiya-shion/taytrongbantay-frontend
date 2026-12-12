@@ -89,8 +89,8 @@ export function LostLambScene() {
             box.setAttribute(
                 "d",
                 `M${bx + 14} ${by} H${bx + w - 14} Q${bx + w} ${by} ${bx + w} ${by + 14} V${by + h - 14} ` +
-                    `Q${bx + w} ${by + h} ${bx + w - 14} ${by + h} H${ax + 7} L${ax} ${by + h + 9} L${ax - 7} ${by + h} ` +
-                    `H${bx + 14} Q${bx} ${by + h} ${bx} ${by + h - 14} V${by + 14} Q${bx} ${by} ${bx + 14} ${by} Z`,
+                `Q${bx + w} ${by + h} ${bx + w - 14} ${by + h} H${ax + 7} L${ax} ${by + h + 9} L${ax - 7} ${by + h} ` +
+                `H${bx + 14} Q${bx} ${by + h} ${bx} ${by + h - 14} V${by + 14} Q${bx} ${by} ${bx + 14} ${by} Z`,
             );
             for (const [text, y] of [
                 [mainText, by + 20],

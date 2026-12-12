@@ -1,5 +1,6 @@
 import { readdirSync } from "node:fs";
 
+import stylistic from "@stylistic/eslint-plugin";
 import { defineConfig, globalIgnores } from "eslint/config";
 import nextVitals from "eslint-config-next/core-web-vitals";
 import nextTs from "eslint-config-next/typescript";
@@ -29,6 +30,21 @@ const restrictImports = ({ axios = true, patterns = [] } = {}) => [
 const eslintConfig = defineConfig([
     ...nextVitals,
     ...nextTs,
+    // Format (cả team): thụt lề 4 dấu cách, không tab, không khoảng trắng cuối dòng, có dòng trống cuối file.
+    // Sửa tự động: `npm run lint:fix`. Cấu hình editor tương ứng: .editorconfig, .vscode/settings.json.
+    {
+        files: ["**/*.{ts,tsx,mts,cts,js,jsx,mjs,cjs}"],
+        plugins: { "@stylistic": stylistic },
+        rules: {
+            "@stylistic/indent": ["error", 4, { SwitchCase: 1 }],
+            "@stylistic/indent-binary-ops": ["error", 4],
+            "@stylistic/jsx-indent-props": ["error", 4],
+            "@stylistic/no-tabs": "error",
+            "@stylistic/no-mixed-spaces-and-tabs": "error",
+            "@stylistic/no-trailing-spaces": "error",
+            "@stylistic/eol-last": "error",
+        },
+    },
     {
         files: ["**/*.tsx"],
         rules: {
