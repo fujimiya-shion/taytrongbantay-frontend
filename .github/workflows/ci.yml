@@ -1,5 +1,6 @@
 # CI cho mọi PR vào develop/main và mọi push lên develop/main.
-# Job name "ci" là required status check trong ruleset của develop/main — đổi tên phải cập nhật ruleset.
+# Job "ci" là required status check trong ruleset của develop/main (cổng tổng, cần lint + test + build pass)
+# — đổi tên phải cập nhật ruleset.
 name: CI
 
 on:
@@ -16,8 +17,8 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  ci:
-    name: ci
+  lint:
+    name: lint
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -37,11 +38,57 @@ jobs:
       - name: Typecheck
         run: npm run typecheck
 
-      - name: Test
+  test:
+    name: test
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install
+        run: npm ci --no-audit --no-fund
+
+      - name: Unit test
         run: npm test
+
+  build:
+    name: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install
+        run: npm ci --no-audit --no-fund
 
       - name: Build
         run: npm run build
+
+  # Cổng tổng: "ci" chỉ xanh khi lint, test (unit) và build đều pass.
+  # Đây là required status check trong ruleset — giữ nguyên tên "ci".
+  ci:
+    name: ci
+    needs: [lint, test, build]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Yêu cầu lint, test, build đều pass
+        run: |
+          echo "lint=${{ needs.lint.result }} test=${{ needs.test.result }} build=${{ needs.build.result }}"
+          test "${{ needs.lint.result }}" = success
+          test "${{ needs.test.result }}" = success
+          test "${{ needs.build.result }}" = success
 
   docker:
     name: docker-build
