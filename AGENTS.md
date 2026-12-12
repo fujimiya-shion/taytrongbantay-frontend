@@ -199,7 +199,8 @@ Server → Client: entity.serialize() → props Serialized<E> → EntityMapper.d
 - Host → site (`resolveSite`):
   1. `SITE_HOSTS_<KEY>` nếu có (`<KEY>` = `siteEnvSuffix(domain)`: viết hoa, ký tự khác chữ/số → `_`,
      vd `SITE_HOSTS_QUIZ_TAYTRONGBANTAY_COM`), không thì `defaultHosts` (chính domain + subdomain dev `*.localhost`);
-  2. không khớp: **chỉ khi dev** → `DEV_SITE` (mặc định `taytrongbantay.com`); production → 404.
+  2. không khớp: **chỉ khi dev** → `DEV_SITE` (mặc định `taytrongbantay.com`); production → trang 404 có giao diện của
+     `UNKNOWN_HOST_NOT_FOUND_SITE` (proxy rewrite tới `UNKNOWN_HOST_PATH`, status 404, không phục vụ trang nào của site, không cấp guard cookie).
   `SITES` giới hạn site mỗi container.
 - Local: **cách chính** là mở subdomain — `http://taytrongbantay.localhost:3000`, `http://quiz.localhost:3000` (trình duyệt
   tự phân giải `*.localhost`, không cần vhost; `allowedDevOrigins` đã cho phép HMR). `DEV_SITE` là phương án phụ cho
