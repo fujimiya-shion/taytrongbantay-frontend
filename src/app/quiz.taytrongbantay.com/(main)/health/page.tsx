@@ -7,17 +7,17 @@ import { HealthStatusSection } from "@/sites/quiz.taytrongbantay.com/features/he
 import { HealthStatusSkeleton } from "@/sites/quiz.taytrongbantay.com/features/health/components/health-status-skeleton";
 
 export async function generateMetadata(): Promise<Metadata> {
-  const t = await getTranslations("quiz.health");
-  return { title: t("meta.title") };
+    const t = await getTranslations("quiz.health");
+    return { title: t("meta.title") };
 }
 
 /** Page mỏng: chỉ ghép component của feature. */
 export default function HealthPage() {
-  return (
-    <PageContainer>
-      <Suspense fallback={<HealthStatusSkeleton />}>
-        <HealthStatusSection />
-      </Suspense>
-    </PageContainer>
-  );
+    return (
+        <PageContainer>
+            <Suspense fallback={<HealthStatusSkeleton />}>
+                <HealthStatusSection />
+            </Suspense>
+        </PageContainer>
+    );
 }

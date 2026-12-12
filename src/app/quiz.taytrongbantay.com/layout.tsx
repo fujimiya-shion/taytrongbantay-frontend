@@ -9,10 +9,10 @@ import { QuizSiteProviders } from "@/sites/quiz.taytrongbantay.com/providers/sit
  * Nút `DevTools` (lối tắt tới `/_ui` và mọi trang, chỉ khi `next dev`) nằm trên header của `(main)` và góc trái `(play)`.
  */
 export default function QuizSiteLayout({ children }: LayoutProps<"/quiz.taytrongbantay.com">) {
-  return (
-    <>
-      <QuizTokensStyle />
-      <QuizSiteProviders>{children}</QuizSiteProviders>
-    </>
-  );
+    return (
+        <>
+            <QuizTokensStyle />
+            <QuizSiteProviders>{children}</QuizSiteProviders>
+        </>
+    );
 }

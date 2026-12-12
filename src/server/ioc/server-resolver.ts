@@ -15,9 +15,9 @@ import type { IocModule } from "@/lib/ioc/module";
 import { TOKENS } from "@/lib/ioc/tokens";
 
 function buildHttpClient(): HttpClient {
-  const timed: HttpClient = new TimingHttpClient(new FetchHttpClient());
-  const logged = serverEnv.isProduction ? timed : new LoggingHttpClient(timed);
-  return new ErrorNormalizingHttpClient(new RetryHttpClient(logged));
+    const timed: HttpClient = new TimingHttpClient(new FetchHttpClient());
+    const logged = serverEnv.isProduction ? timed : new LoggingHttpClient(timed);
+    return new ErrorNormalizingHttpClient(new RetryHttpClient(logged));
 }
 
 /**
@@ -25,12 +25,12 @@ function buildHttpClient(): HttpClient {
  * dữ liệu/token giữa người dùng. Chỉ dùng trong Server Component / Server Function.
  */
 export function createServerResolver(module?: IocModule): <T>(token: Token<T>) => T {
-  const getContainer = cache(() => {
-    const container = new Container().bind(TOKENS.HttpClient, buildHttpClient);
-    module?.(container);
-    return container;
-  });
-  return (token) => getContainer().resolve(token);
+    const getContainer = cache(() => {
+        const container = new Container().bind(TOKENS.HttpClient, buildHttpClient);
+        module?.(container);
+        return container;
+    });
+    return (token) => getContainer().resolve(token);
 }
 
 /** Resolve token lõi (`TOKENS`). Token của site dùng resolver của site (`sites/<domain>/ioc/server.ts`). */

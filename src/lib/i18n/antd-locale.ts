@@ -5,5 +5,5 @@ import type { AppLocale } from "./config";
 
 /** Locale của antd (DatePicker, Pagination, Empty...) theo ngôn ngữ app. */
 export const ANTD_LOCALES: Record<AppLocale, AntdLocale> = {
-  vi: viVN,
+    vi: viVN,
 };

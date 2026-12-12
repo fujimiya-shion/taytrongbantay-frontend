@@ -1,18 +1,18 @@
 {
-  "loading": "Đang tải…",
-  "error": {
-    "title": "Đã có lỗi xảy ra",
-    "description": "Trang chưa hiển thị được. Bạn thử lại sau ít phút nhé.",
-    "retry": "Thử lại",
-    "home": "Về trang chủ"
-  },
-  "empty": {
-    "title": "Chưa có dữ liệu",
-    "description": "Khi có nội dung, chúng sẽ hiện ở đây."
-  },
-  "comingSoon": "Tính năng đang được hoàn thiện, bạn quay lại sau nhé.",
-  "feedback": {
-    "correct": "Đúng rồi!",
-    "wrong": "Chưa đúng"
-  }
+    "loading": "Đang tải…",
+    "error": {
+        "title": "Đã có lỗi xảy ra",
+        "description": "Trang chưa hiển thị được. Bạn thử lại sau ít phút nhé.",
+        "retry": "Thử lại",
+        "home": "Về trang chủ"
+    },
+    "empty": {
+        "title": "Chưa có dữ liệu",
+        "description": "Khi có nội dung, chúng sẽ hiện ở đây."
+    },
+    "comingSoon": "Tính năng đang được hoàn thiện, bạn quay lại sau nhé.",
+    "feedback": {
+        "correct": "Đúng rồi!",
+        "wrong": "Chưa đúng"
+    }
 }

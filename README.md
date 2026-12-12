@@ -351,11 +351,11 @@ HealthPage (page.tsx)
 ```tsx
 // src/app/quiz.taytrongbantay.com/health/page.tsx
 export default function HealthPage() {
-  return (
-    <Suspense fallback={<HealthStatusSkeleton />}>
-      <HealthStatusSection />
-    </Suspense>
-  );
+    return (
+        <Suspense fallback={<HealthStatusSkeleton />}>
+            <HealthStatusSection />
+        </Suspense>
+    );
 }
 ```
 
@@ -364,14 +364,14 @@ export default function HealthPage() {
 ```tsx
 // sites/quiz.taytrongbantay.com/features/health/components/health-status-section.tsx
 export async function HealthStatusSection() {
-  await connection();
-  const result = await resolveQuizServer(QUIZ_TOKENS.HealthRepository).check();
-  return (
-    <HealthStatusPanel
-      initialStatus={result.ok ? result.data.serialize() : null}
-      initialErrorCode={result.ok ? null : result.error.code}
-    />
-  );
+    await connection();
+    const result = await resolveQuizServer(QUIZ_TOKENS.HealthRepository).check();
+    return (
+        <HealthStatusPanel
+            initialStatus={result.ok ? result.data.serialize() : null}
+            initialErrorCode={result.ok ? null : result.error.code}
+        />
+    );
 }
 ```
 
@@ -380,17 +380,17 @@ export async function HealthStatusSection() {
 ```ts
 // ioc/tokens.ts
 export const QUIZ_TOKENS = {
-  HealthRepository: createToken<IHealthRepository>("quiz.HealthRepository"),
+    HealthRepository: createToken<IHealthRepository>("quiz.HealthRepository"),
 } as const;
 
 // ioc/module.ts
 export const quizIocModule: IocModule = (container) => {
-  container.bind(QUIZ_TOKENS.HealthRepository, (c) => new HealthRepository(c.resolve(TOKENS.HttpClient)));
+    container.bind(QUIZ_TOKENS.HealthRepository, (c) => new HealthRepository(c.resolve(TOKENS.HttpClient)));
 };
 
 // ioc/server.ts (import "server-only")         // ioc/client.ts
 export const resolveQuizServer =                 export const resolveQuizClient =
-  createServerResolver(quizIocModule);             createClientResolver(quizIocModule);
+    createServerResolver(quizIocModule);             createClientResolver(quizIocModule);
 ```
 
 `TOKENS.HttpClient` được bind khác nhau ở mỗi phía: ở server là chuỗi decorator bọc `FetchHttpClient` gọi thẳng backend,
@@ -401,10 +401,10 @@ export const resolveQuizServer =                 export const resolveQuizClient 
 ```ts
 // repositories/health/health.repository.ts (rút gọn)
 export class HealthRepository extends BaseRepository implements IHealthRepository {
-  async check(): Promise<ApiResult<HealthStatus>> {
-    const response = await this.http.request<string>({ url: QuizEndpoints.health, responseType: "text" });
-    return ApiResult.success(EntityMapper.toEntity(HealthStatus, { status: "up", http_status: response.status, ... }));
-  }
+    async check(): Promise<ApiResult<HealthStatus>> {
+        const response = await this.http.request<string>({ url: QuizEndpoints.health, responseType: "text" });
+        return ApiResult.success(EntityMapper.toEntity(HealthStatus, { status: "up", http_status: response.status, ... }));
+    }
 }
 ```
 
@@ -412,12 +412,12 @@ export class HealthRepository extends BaseRepository implements IHealthRepositor
 
 ```ts
 export class HealthStatus extends BaseEntity {
-  @Field("status", { type: String }) state!: HealthState;
-  @Field("http_status", { type: Number }) httpStatus!: number | null;
-  @Field("latency_ms", { type: Number }) latencyMs!: number | null;
-  @Field("checked_at", { type: Date }) checkedAt!: Date;
+    @Field("status", { type: String }) state!: HealthState;
+    @Field("http_status", { type: Number }) httpStatus!: number | null;
+    @Field("latency_ms", { type: Number }) latencyMs!: number | null;
+    @Field("checked_at", { type: Date }) checkedAt!: Date;
 
-  get isUp(): boolean { return this.state === HealthState.Up; }
+    get isUp(): boolean { return this.state === HealthState.Up; }
 }
 ```
 
@@ -522,7 +522,7 @@ Phần thân store được tách thành `healthStoreCreator(getRepository)` đ�
 
 ```ts
 export const healthStoreCreator = (getRepository: () => IHealthRepository): StateCreator<HealthStore> =>
-  (set, get) => ({ ...initialState, async refresh() { const result = await getRepository().check(); /* ... */ }, reset() { /* ... */ } });
+    (set, get) => ({ ...initialState, async refresh() { const result = await getRepository().check(); /* ... */ }, reset() { /* ... */ } });
 
 // app thật: lấy repository qua IoC
 export const useHealthStore = create<HealthStore>()(healthStoreCreator(() => resolveQuizClient(QUIZ_TOKENS.HealthRepository)));
@@ -557,10 +557,10 @@ Ví dụ: danh sách và chi tiết khóa học trên site quiz (`S = src/sites/
 
 ```ts
 export class Course extends BaseEntity {
-  @Field("id", { type: Number }) id!: number;
-  @Field("title", { type: String }) title!: string;
-  @Field("start_date", { transformer: dmyDate }) startDate!: Date | null;   // backend trả d/m/Y
-  @Nested(() => Lesson, "lessons", { array: true }) lessons!: Lesson[];
+    @Field("id", { type: Number }) id!: number;
+    @Field("title", { type: String }) title!: string;
+    @Field("start_date", { transformer: dmyDate }) startDate!: Date | null;   // backend trả d/m/Y
+    @Nested(() => Lesson, "lessons", { array: true }) lessons!: Lesson[];
 }
 ```
 
@@ -568,8 +568,8 @@ export class Course extends BaseEntity {
 
 ```ts
 export const QuizEndpoints = {
-  health: "/health",
-  course: { index: "/courses", detail: (slug: string) => `/courses/${slug}` },
+    health: "/health",
+    course: { index: "/courses", detail: (slug: string) => `/courses/${slug}` },
 } as const;
 ```
 
@@ -578,12 +578,12 @@ và `course.repository.ts`:
 
 ```ts
 export class CourseRepository extends BaseRepository implements ICourseRepository {
-  getBySlug(slug: string): Promise<ApiResult<Course>> {
-    return this.execute(async () => {
-      const response = await this.http.request({ url: QuizEndpoints.course.detail(slug) });
-      return EntityMapper.toEntity(Course, unwrapEnvelope(response.data));
-    });
-  }
+    getBySlug(slug: string): Promise<ApiResult<Course>> {
+        return this.execute(async () => {
+            const response = await this.http.request({ url: QuizEndpoints.course.detail(slug) });
+            return EntityMapper.toEntity(Course, unwrapEnvelope(response.data));
+        });
+    }
 }
 ```
 

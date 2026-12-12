@@ -15,39 +15,39 @@ import { siteResolverEnv } from "@/sites/site-env";
  */
 
 export function proxy(request: NextRequest): NextResponse {
-  // Rewrite bị Next coi là "ra ngoài" sẽ tự gọi HTTP lại vào chính server → proxy chạy lại → lặp vô hạn.
-  // Header đánh dấu giúp dừng ngay với lỗi rõ ràng thay vì treo (xem next.config.ts: skipProxyUrlNormalize).
-  if (request.headers.has(SITE_HEADER)) {
-    console.error("[proxy] site rewrite loop detected", request.url);
-    return new NextResponse(null, { status: 508 });
-  }
-
-  const site = resolveSite(request.headers.get("host"), siteResolverEnv());
-  if (!site) return new NextResponse(null, { status: 404 });
-
-  // Đích rewrite dựng trên `request.url` (= initURL của server) để luôn là rewrite NỘI BỘ.
-  const { pathname, search } = request.nextUrl;
-  const headers = new Headers(request.headers);
-  headers.set(SITE_HEADER, site);
-  const response = NextResponse.rewrite(new URL(`/${site}${pathname === "/" ? "" : pathname}${search}`, request.url), {
-    request: { headers },
-  });
-
-  if (isDocumentNavigation(request.method, request.headers)) {
-    const ttlSeconds = serverEnv.gatewayGuardTtlSeconds;
-    const options = { secret: serverEnv.gatewayGuardSecret, ttlSeconds, userAgent: request.headers.get("user-agent") };
-    const current = verifyGuard(request.cookies.get(GUARD_COOKIE)?.value, options);
-
-    if (!current.valid || current.shouldRefresh) {
-      const issued = issueGuard({ ...options, csrf: current.valid ? current.payload.csrf : undefined });
-      const secure = request.nextUrl.protocol === "https:" || request.headers.get("x-forwarded-proto") === "https";
-      applyGuardCookies(response, issued, { ttlSeconds, secure });
+    // Rewrite bị Next coi là "ra ngoài" sẽ tự gọi HTTP lại vào chính server → proxy chạy lại → lặp vô hạn.
+    // Header đánh dấu giúp dừng ngay với lỗi rõ ràng thay vì treo (xem next.config.ts: skipProxyUrlNormalize).
+    if (request.headers.has(SITE_HEADER)) {
+        console.error("[proxy] site rewrite loop detected", request.url);
+        return new NextResponse(null, { status: 508 });
     }
-  }
 
-  return response;
+    const site = resolveSite(request.headers.get("host"), siteResolverEnv());
+    if (!site) return new NextResponse(null, { status: 404 });
+
+    // Đích rewrite dựng trên `request.url` (= initURL của server) để luôn là rewrite NỘI BỘ.
+    const { pathname, search } = request.nextUrl;
+    const headers = new Headers(request.headers);
+    headers.set(SITE_HEADER, site);
+    const response = NextResponse.rewrite(new URL(`/${site}${pathname === "/" ? "" : pathname}${search}`, request.url), {
+        request: { headers },
+    });
+
+    if (isDocumentNavigation(request.method, request.headers)) {
+        const ttlSeconds = serverEnv.gatewayGuardTtlSeconds;
+        const options = { secret: serverEnv.gatewayGuardSecret, ttlSeconds, userAgent: request.headers.get("user-agent") };
+        const current = verifyGuard(request.cookies.get(GUARD_COOKIE)?.value, options);
+
+        if (!current.valid || current.shouldRefresh) {
+            const issued = issueGuard({ ...options, csrf: current.valid ? current.payload.csrf : undefined });
+            const secure = request.nextUrl.protocol === "https:" || request.headers.get("x-forwarded-proto") === "https";
+            applyGuardCookies(response, issued, { ttlSeconds, secure });
+        }
+    }
+
+    return response;
 }
 
 export const config = {
-  matcher: ["/((?!api(?:/|$)|healthz$|_next/static|_next/image|favicon\\.ico|robots\\.txt|sitemap\\.xml|.*\\.\\w+$).*)"],
+    matcher: ["/((?!api(?:/|$)|healthz$|_next/static|_next/image|favicon\\.ico|robots\\.txt|sitemap\\.xml|.*\\.\\w+$).*)"],
 };

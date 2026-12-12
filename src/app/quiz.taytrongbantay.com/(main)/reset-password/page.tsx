@@ -5,14 +5,14 @@ import { PageContainer } from "@/sites/quiz.taytrongbantay.com/components/page-c
 import { ResetPasswordForm } from "@/sites/quiz.taytrongbantay.com/features/account/components/reset-password-form";
 
 export async function generateMetadata(): Promise<Metadata> {
-  const t = await getTranslations("quiz.auth.resetPassword");
-  return { title: t("meta.title") };
+    const t = await getTranslations("quiz.auth.resetPassword");
+    return { title: t("meta.title") };
 }
 
 export default function ResetPasswordPage() {
-  return (
-    <PageContainer width="narrow">
-      <ResetPasswordForm />
-    </PageContainer>
-  );
+    return (
+        <PageContainer width="narrow">
+            <ResetPasswordForm />
+        </PageContainer>
+    );
 }

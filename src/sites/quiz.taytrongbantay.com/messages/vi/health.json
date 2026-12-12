@@ -1,27 +1,27 @@
 {
-  "meta": {
-    "title": "Trạng thái hệ thống"
-  },
-  "title": "Trạng thái hệ thống",
-  "description": "Kiểm tra kết nối từ frontend tới backend.",
-  "state": {
-    "up": "Hoạt động",
-    "down": "Gián đoạn"
-  },
-  "fields": {
-    "state": "Trạng thái",
-    "httpStatus": "Mã HTTP",
-    "latency": "Thời gian phản hồi",
-    "checkedAt": "Kiểm tra lúc",
-    "source": "Nguồn đo"
-  },
-  "source": {
-    "server": "Máy chủ frontend → backend",
-    "client": "Trình duyệt → gateway → backend"
-  },
-  "latencyValue": "{ms} ms",
-  "unknown": "Không xác định",
-  "actions": {
-    "refresh": "Kiểm tra lại"
-  }
+    "meta": {
+        "title": "Trạng thái hệ thống"
+    },
+    "title": "Trạng thái hệ thống",
+    "description": "Kiểm tra kết nối từ frontend tới backend.",
+    "state": {
+        "up": "Hoạt động",
+        "down": "Gián đoạn"
+    },
+    "fields": {
+        "state": "Trạng thái",
+        "httpStatus": "Mã HTTP",
+        "latency": "Thời gian phản hồi",
+        "checkedAt": "Kiểm tra lúc",
+        "source": "Nguồn đo"
+    },
+    "source": {
+        "server": "Máy chủ frontend → backend",
+        "client": "Trình duyệt → gateway → backend"
+    },
+    "latencyValue": "{ms} ms",
+    "unknown": "Không xác định",
+    "actions": {
+        "refresh": "Kiểm tra lại"
+    }
 }

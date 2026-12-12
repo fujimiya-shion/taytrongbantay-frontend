@@ -5,14 +5,14 @@ import { PageContainer } from "@/sites/quiz.taytrongbantay.com/components/page-c
 import { RegisterPending } from "@/sites/quiz.taytrongbantay.com/features/account/components/register-pending";
 
 export async function generateMetadata(): Promise<Metadata> {
-  const t = await getTranslations("quiz.auth.pending");
-  return { title: t("meta.title") };
+    const t = await getTranslations("quiz.auth.pending");
+    return { title: t("meta.title") };
 }
 
 export default function RegisterPendingPage() {
-  return (
-    <PageContainer width="narrow">
-      <RegisterPending />
-    </PageContainer>
-  );
+    return (
+        <PageContainer width="narrow">
+            <RegisterPending />
+        </PageContainer>
+    );
 }

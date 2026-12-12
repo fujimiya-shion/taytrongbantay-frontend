@@ -12,34 +12,34 @@
  * - Đúng / sai trong game: `success` / `danger` LUÔN kèm icon ✓ / ✕, không phân biệt chỉ bằng màu.
  */
 export const quizColors = {
-  /** Cam thương hiệu — trang trí, logo, chữ cỡ hiển thị lớn. */
-  brand: "#D9480F",
-  /** Cam đậm — nền nút chính, link, chữ màu thương hiệu cỡ thường. */
-  brandStrong: "#C2410C",
-  /** Nền cam nhạt cho vùng nhấn. */
-  brandSoft: "#FFF4E6",
-  /** Navy — tiêu đề, header, màn trình chiếu. */
-  secondary: "#1E3A8A",
-  secondarySoft: "#EEF2FF",
-  /** Vàng nắng — sao, điểm, huy hiệu (chỉ làm nền / điểm nhấn). */
-  accent: "#FAB005",
-  accentSoft: "#FFF9DB",
-  /** Phản hồi đúng (kèm ✓). */
-  success: "#2F7D3B",
-  successSoft: "#EBFBEE",
-  /** Phản hồi sai / lỗi (kèm ✕). */
-  danger: "#C92A2A",
-  dangerSoft: "#FFF5F5",
-  /** Chữ chính. */
-  ink: "#1F2937",
-  /** Chữ phụ. */
-  muted: "#4B5563",
-  /** Nền trang (trắng ấm). */
-  canvas: "#FFFBF5",
-  /** Nền thẻ / khối. */
-  surface: "#FFFFFF",
-  /** Viền. */
-  line: "#E9E1D8",
+    /** Cam thương hiệu — trang trí, logo, chữ cỡ hiển thị lớn. */
+    brand: "#D9480F",
+    /** Cam đậm — nền nút chính, link, chữ màu thương hiệu cỡ thường. */
+    brandStrong: "#C2410C",
+    /** Nền cam nhạt cho vùng nhấn. */
+    brandSoft: "#FFF4E6",
+    /** Navy — tiêu đề, header, màn trình chiếu. */
+    secondary: "#1E3A8A",
+    secondarySoft: "#EEF2FF",
+    /** Vàng nắng — sao, điểm, huy hiệu (chỉ làm nền / điểm nhấn). */
+    accent: "#FAB005",
+    accentSoft: "#FFF9DB",
+    /** Phản hồi đúng (kèm ✓). */
+    success: "#2F7D3B",
+    successSoft: "#EBFBEE",
+    /** Phản hồi sai / lỗi (kèm ✕). */
+    danger: "#C92A2A",
+    dangerSoft: "#FFF5F5",
+    /** Chữ chính. */
+    ink: "#1F2937",
+    /** Chữ phụ. */
+    muted: "#4B5563",
+    /** Nền trang (trắng ấm). */
+    canvas: "#FFFBF5",
+    /** Nền thẻ / khối. */
+    surface: "#FFFFFF",
+    /** Viền. */
+    line: "#E9E1D8",
 } as const;
 
 export type QuizColorName = keyof typeof quizColors;
@@ -53,9 +53,9 @@ export const quizRadius = { sm: 12, md: 16, lg: 24 } as const;
 export const quizBorderWidth = 2;
 
 export const quizShadows = {
-  hardSm: `2px 3px 0 0 ${quizColors.ink}`,
-  hard: `4px 5px 0 0 ${quizColors.ink}`,
-  hardLg: `6px 8px 0 0 ${quizColors.ink}`,
+    hardSm: `2px 3px 0 0 ${quizColors.ink}`,
+    hard: `4px 5px 0 0 ${quizColors.ink}`,
+    hardLg: `6px 8px 0 0 ${quizColors.ink}`,
 } as const;
 
 /** Vùng chạm tối thiểu 44px (WCAG 2.5.5); cỡ chữ ô nhập ≥ 16px để Safari iOS không tự zoom. */
@@ -65,7 +65,7 @@ const kebab = (name: string) => name.replace(/[A-Z]/g, (char) => `-${char.toLowe
 
 /** Biến CSS (`--ttbt-color-*`, `--ttbt-radius-*`, `--ttbt-shadow-*`) gắn vào `:root` của site; Tailwind đọc qua `@theme inline`. */
 export const quizCssVariables: Record<string, string> = {
-  ...Object.fromEntries(Object.entries(quizColors).map(([name, value]) => [`--ttbt-color-${kebab(name)}`, value])),
-  ...Object.fromEntries(Object.entries(quizRadius).map(([name, value]) => [`--ttbt-radius-${name}`, `${value}px`])),
-  ...Object.fromEntries(Object.entries(quizShadows).map(([name, value]) => [`--ttbt-shadow-${kebab(name)}`, value])),
+    ...Object.fromEntries(Object.entries(quizColors).map(([name, value]) => [`--ttbt-color-${kebab(name)}`, value])),
+    ...Object.fromEntries(Object.entries(quizRadius).map(([name, value]) => [`--ttbt-radius-${name}`, `${value}px`])),
+    ...Object.fromEntries(Object.entries(quizShadows).map(([name, value]) => [`--ttbt-shadow-${kebab(name)}`, value])),
 };

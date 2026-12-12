@@ -8,8 +8,8 @@ import { isSiteKey, SITE_HEADER } from "@/sites/registry";
 import { SITE_NOT_FOUND } from "@/sites/not-found";
 
 export async function generateMetadata(): Promise<Metadata> {
-  const t = await getTranslations("common.notFound");
-  return { title: { absolute: t("metaTitle") } };
+    const t = await getTranslations("common.notFound");
+    return { title: { absolute: t("metaTitle") } };
 }
 
 /**
@@ -17,15 +17,15 @@ export async function generateMetadata(): Promise<Metadata> {
  * không khớp, nên giao diện theo site được chọn ở đây từ header `SITE_HEADER` mà proxy.ts gắn vào request.
  */
 export default function NotFound() {
-  return (
-    <Suspense>
-      <SiteNotFound />
-    </Suspense>
-  );
+    return (
+        <Suspense>
+            <SiteNotFound />
+        </Suspense>
+    );
 }
 
 async function SiteNotFound() {
-  const site = (await headers()).get(SITE_HEADER);
-  const SitePage = isSiteKey(site) ? SITE_NOT_FOUND[site] : undefined;
-  return SitePage ? <SitePage /> : <GenericNotFound />;
+    const site = (await headers()).get(SITE_HEADER);
+    const SitePage = isSiteKey(site) ? SITE_NOT_FOUND[site] : undefined;
+    return SitePage ? <SitePage /> : <GenericNotFound />;
 }

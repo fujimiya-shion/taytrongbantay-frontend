@@ -15,73 +15,73 @@ import { CSRF_HEADER } from "@/lib/http/gateway-constants";
  */
 
 export type GatewayRejectReason =
-  | "cross_site"
-  | "invalid_fetch_mode"
-  | "origin_mismatch"
-  | "missing_fetch_metadata"
-  | "guard_missing"
-  | "guard_malformed"
-  | "guard_bad_signature"
-  | "guard_expired"
-  | "guard_ua_mismatch"
-  | "csrf_mismatch";
+    | "cross_site"
+    | "invalid_fetch_mode"
+    | "origin_mismatch"
+    | "missing_fetch_metadata"
+    | "guard_missing"
+    | "guard_malformed"
+    | "guard_bad_signature"
+    | "guard_expired"
+    | "guard_ua_mismatch"
+    | "csrf_mismatch";
 
 export type GatewayInspection =
-  | { ok: true; refreshed: { value: string; csrf: string } | null }
-  | { ok: false; reason: GatewayRejectReason };
+    | { ok: true; refreshed: { value: string; csrf: string } | null }
+    | { ok: false; reason: GatewayRejectReason };
 
 export interface GatewayRequestInfo {
-  headers: Headers;
-  guardCookie: string | undefined;
+    headers: Headers;
+    guardCookie: string | undefined;
 }
 
 export interface GatewayInspectOptions {
-  secret: string;
-  ttlSeconds: number;
-  now?: number;
+    secret: string;
+    ttlSeconds: number;
+    now?: number;
 }
 
 function hostOf(url: string | null): string | null {
-  if (!url) return null;
-  try {
-    return new URL(url).host.toLowerCase();
-  } catch {
-    return null;
-  }
+    if (!url) return null;
+    try {
+        return new URL(url).host.toLowerCase();
+    } catch {
+        return null;
+    }
 }
 
 function checkFetchMetadata(headers: Headers): GatewayRejectReason | null {
-  const host = headers.get("host")?.toLowerCase() ?? null;
-  const site = headers.get("sec-fetch-site");
-  const mode = headers.get("sec-fetch-mode");
-  const origin = headers.get("origin");
+    const host = headers.get("host")?.toLowerCase() ?? null;
+    const site = headers.get("sec-fetch-site");
+    const mode = headers.get("sec-fetch-mode");
+    const origin = headers.get("origin");
 
-  if (site && site !== "same-origin") return "cross_site";
-  if (mode && mode !== "cors" && mode !== "same-origin") return "invalid_fetch_mode";
-  if (origin && hostOf(origin) !== host) return "origin_mismatch";
-  if (!site && (!host || hostOf(headers.get("referer")) !== host)) return "missing_fetch_metadata";
-  return null;
+    if (site && site !== "same-origin") return "cross_site";
+    if (mode && mode !== "cors" && mode !== "same-origin") return "invalid_fetch_mode";
+    if (origin && hostOf(origin) !== host) return "origin_mismatch";
+    if (!site && (!host || hostOf(headers.get("referer")) !== host)) return "missing_fetch_metadata";
+    return null;
 }
 
 export function inspectGatewayRequest(info: GatewayRequestInfo, options: GatewayInspectOptions): GatewayInspection {
-  const metadataFailure = checkFetchMetadata(info.headers);
-  if (metadataFailure) return { ok: false, reason: metadataFailure };
+    const metadataFailure = checkFetchMetadata(info.headers);
+    if (metadataFailure) return { ok: false, reason: metadataFailure };
 
-  const userAgent = info.headers.get("user-agent");
-  const guard = verifyGuard(info.guardCookie, { ...options, userAgent });
-  if (!guard.valid) return { ok: false, reason: `guard_${guard.reason}` };
+    const userAgent = info.headers.get("user-agent");
+    const guard = verifyGuard(info.guardCookie, { ...options, userAgent });
+    if (!guard.valid) return { ok: false, reason: `guard_${guard.reason}` };
 
-  const csrf = info.headers.get(CSRF_HEADER);
-  if (!csrf || !safeEqual(csrf, guard.payload.csrf)) return { ok: false, reason: "csrf_mismatch" };
+    const csrf = info.headers.get(CSRF_HEADER);
+    if (!csrf || !safeEqual(csrf, guard.payload.csrf)) return { ok: false, reason: "csrf_mismatch" };
 
-  const refreshed = guard.shouldRefresh ? issueGuard({ ...options, userAgent, csrf: guard.payload.csrf }) : null;
-  return { ok: true, refreshed };
+    const refreshed = guard.shouldRefresh ? issueGuard({ ...options, userAgent, csrf: guard.payload.csrf }) : null;
+    return { ok: true, refreshed };
 }
 
 /** Request điều hướng trang thật của trình duyệt (gõ URL, click link, reload) — nơi duy nhất được cấp guard. */
 export function isDocumentNavigation(method: string, headers: Headers): boolean {
-  if (method !== "GET") return false;
-  const dest = headers.get("sec-fetch-dest");
-  if (dest) return dest === "document";
-  return (headers.get("accept") ?? "").includes("text/html");
+    if (method !== "GET") return false;
+    const dest = headers.get("sec-fetch-dest");
+    if (dest) return dest === "document";
+    return (headers.get("accept") ?? "").includes("text/html");
 }

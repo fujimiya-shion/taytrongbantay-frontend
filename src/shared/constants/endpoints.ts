@@ -4,7 +4,7 @@
  * Client: `/api` + path (gateway). Server: BACKEND_URL + `/api/v1` + path (xem server/backend/backend-url.ts).
  */
 export const ApiEndpoints = {
-  auth: {
-    register: "/auth/register",
-  },
+    auth: {
+        register: "/auth/register",
+    },
 } as const;

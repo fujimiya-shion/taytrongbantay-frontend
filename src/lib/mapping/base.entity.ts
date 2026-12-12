@@ -6,7 +6,7 @@ import type { Serializable, Serialized } from "@/lib/serialization/serializable"
  * Entity mặc định Serializable: `entity.serialize()` ở server, `EntityMapper.deserialize(Cls, data)` ở client.
  */
 export abstract class BaseEntity implements Serializable<BaseEntity> {
-  serialize(): Serialized<this> {
-    return EntityMapper.serialize(this);
-  }
+    serialize(): Serialized<this> {
+        return EntityMapper.serialize(this);
+    }
 }

@@ -2,9 +2,9 @@
 export const ROOM_CODE_LENGTH = 6;
 
 export function normalizeRoomCode(value: string): string {
-  return value.replace(/[^0-9a-z]/gi, "").toUpperCase().slice(0, ROOM_CODE_LENGTH);
+    return value.replace(/[^0-9a-z]/gi, "").toUpperCase().slice(0, ROOM_CODE_LENGTH);
 }
 
 export function isValidRoomCode(value: string): boolean {
-  return new RegExp(`^[0-9A-Z]{${ROOM_CODE_LENGTH}}$`).test(value);
+    return new RegExp(`^[0-9A-Z]{${ROOM_CODE_LENGTH}}$`).test(value);
 }

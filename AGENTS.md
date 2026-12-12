@@ -226,6 +226,8 @@ Server → Client: entity.serialize() → props Serialized<E> → EntityMapper.d
   store `*.store.ts` (hook `useXStore`), test `*.test.ts(x)` cạnh file được test.
 - Thư mục site và route site đặt đúng tên domain (`sites/quiz.taytrongbantay.com/`, `app/quiz.taytrongbantay.com/`).
 - Interface repository tiền tố `I` (`IHealthRepository`). Component PascalCase, file kebab-case.
+- Định dạng: thụt lề **4 dấu cách** cho mọi file code / JSON / CSS (YAML, template Ansible: 2) — cấu hình ở `.editorconfig`
+  và `.vscode/settings.json`. Không dùng tab.
 
 ## 13. Test
 

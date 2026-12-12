@@ -5,14 +5,14 @@ import { AuthShell } from "@/sites/quiz.taytrongbantay.com/features/account/comp
 import { RegisterForm } from "@/sites/quiz.taytrongbantay.com/features/account/components/register-form";
 
 export async function generateMetadata(): Promise<Metadata> {
-  const t = await getTranslations("quiz.auth.register");
-  return { title: t("meta.title") };
+    const t = await getTranslations("quiz.auth.register");
+    return { title: t("meta.title") };
 }
 
 export default function RegisterPage() {
-  return (
-    <AuthShell formWidth="lg">
-      <RegisterForm />
-    </AuthShell>
-  );
+    return (
+        <AuthShell formWidth="lg">
+            <RegisterForm />
+        </AuthShell>
+    );
 }

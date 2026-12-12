@@ -1,0 +1,20 @@
+# Cấu hình editor dùng chung (VS Code cần extension EditorConfig; JetBrains hỗ trợ sẵn).
+root = true
+
+[*]
+charset = utf-8
+end_of_line = lf
+insert_final_newline = true
+trim_trailing_whitespace = true
+indent_style = space
+indent_size = 4
+
+# YAML (GitHub Actions, Ansible) và template Ansible giữ 2 dấu cách theo quy ước của hệ sinh thái.
+[*.{yml,yaml,j2}]
+indent_size = 2
+
+[*.md]
+trim_trailing_whitespace = false
+
+[Makefile]
+indent_style = tab

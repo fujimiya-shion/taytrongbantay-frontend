@@ -1,72 +1,72 @@
 {
-  "meta": {
-    "title": "Trang chủ"
-  },
-  "hero": {
-    "badge": "Game quiz cho Thiếu niên",
-    "title": "Trả lời bằng <mark>bàn tay</mark>, cười bằng <color>cả nhóm</color>!",
-    "description": "Nghiêng đầu, giơ ngón tay, vung tay chém hoa quả để trả lời câu hỏi. Vào phòng của Anh Chị Hướng Dẫn hoặc tự chơi một mình.",
-    "register": "Tạo tài khoản",
-    "signIn": "Đăng nhập"
-  },
-  "stats": {
+    "meta": {
+        "title": "Trang chủ"
+    },
+    "hero": {
+        "badge": "Game quiz cho Thiếu niên",
+        "title": "Trả lời bằng <mark>bàn tay</mark>, cười bằng <color>cả nhóm</color>!",
+        "description": "Nghiêng đầu, giơ ngón tay, vung tay chém hoa quả để trả lời câu hỏi. Vào phòng của Anh Chị Hướng Dẫn hoặc tự chơi một mình.",
+        "register": "Tạo tài khoản",
+        "signIn": "Đăng nhập"
+    },
+    "stats": {
+        "games": {
+            "value": "4",
+            "label": "trò chơi bằng camera"
+        },
+        "players": {
+            "value": "5.000",
+            "label": "người chơi cùng một phòng"
+        },
+        "privacy": {
+            "value": "0",
+            "label": "hình camera gửi lên máy chủ"
+        }
+    },
+    "join": {
+        "badge": "Có mã phòng?",
+        "title": "Vào phòng chơi",
+        "description": "Nhập mã phòng 6 ký tự do Anh Chị Hướng Dẫn cung cấp.",
+        "label": "Mã phòng",
+        "placeholder": "AB12CD",
+        "submit": "Vào phòng",
+        "required": "Vui lòng nhập mã phòng",
+        "invalid": "Mã phòng gồm đúng 6 chữ cái hoặc chữ số"
+    },
+    "marquee": {
+        "headTilt": "Quiz Nghiêng Đầu",
+        "fruitSlash": "Chém Hoa Quả",
+        "fingerCount": "Đếm Ngón Tay",
+        "flyingWords": "Bắt Từ Bay",
+        "rooms": "Vào phòng bằng mã hoặc QR",
+        "together": "Mọi Hội thánh cùng chơi"
+    },
+    "account": {
+        "title": "Lưu điểm và lịch sử chơi",
+        "description": "Thiếu niên có tài khoản được lưu điểm sau mỗi lượt chơi và xem lại thứ hạng trong phòng.",
+        "signIn": "Đăng nhập",
+        "register": "Đăng ký tài khoản"
+    },
     "games": {
-      "value": "4",
-      "label": "trò chơi bằng camera"
-    },
-    "players": {
-      "value": "5.000",
-      "label": "người chơi cùng một phòng"
-    },
-    "privacy": {
-      "value": "0",
-      "label": "hình camera gửi lên máy chủ"
+        "badge": "Trò chơi",
+        "title": "Chọn cách bạn muốn <mark>trả lời</mark>",
+        "face": "Khuôn mặt",
+        "hand": "Bàn tay",
+        "headTilt": {
+            "name": "Quiz Nghiêng Đầu",
+            "description": "Nghiêng đầu trái hoặc phải và giữ một giây để chọn đáp án."
+        },
+        "fruitSlash": {
+            "name": "Chém Hoa Quả",
+            "description": "Vung tay chém quả hoặc chọc bóng mang đáp án đúng."
+        },
+        "fingerCount": {
+            "name": "Đếm Ngón Tay",
+            "description": "Giơ 1 đến 4 ngón tương ứng đáp án A đến D."
+        },
+        "flyingWords": {
+            "name": "Bắt Từ Bay",
+            "description": "Chạm tay vào từ đang bay để ghép thành câu hoàn chỉnh."
+        }
     }
-  },
-  "join": {
-    "badge": "Có mã phòng?",
-    "title": "Vào phòng chơi",
-    "description": "Nhập mã phòng 6 ký tự do Anh Chị Hướng Dẫn cung cấp.",
-    "label": "Mã phòng",
-    "placeholder": "AB12CD",
-    "submit": "Vào phòng",
-    "required": "Vui lòng nhập mã phòng",
-    "invalid": "Mã phòng gồm đúng 6 chữ cái hoặc chữ số"
-  },
-  "marquee": {
-    "headTilt": "Quiz Nghiêng Đầu",
-    "fruitSlash": "Chém Hoa Quả",
-    "fingerCount": "Đếm Ngón Tay",
-    "flyingWords": "Bắt Từ Bay",
-    "rooms": "Vào phòng bằng mã hoặc QR",
-    "together": "Mọi Hội thánh cùng chơi"
-  },
-  "account": {
-    "title": "Lưu điểm và lịch sử chơi",
-    "description": "Thiếu niên có tài khoản được lưu điểm sau mỗi lượt chơi và xem lại thứ hạng trong phòng.",
-    "signIn": "Đăng nhập",
-    "register": "Đăng ký tài khoản"
-  },
-  "games": {
-    "badge": "Trò chơi",
-    "title": "Chọn cách bạn muốn <mark>trả lời</mark>",
-    "face": "Khuôn mặt",
-    "hand": "Bàn tay",
-    "headTilt": {
-      "name": "Quiz Nghiêng Đầu",
-      "description": "Nghiêng đầu trái hoặc phải và giữ một giây để chọn đáp án."
-    },
-    "fruitSlash": {
-      "name": "Chém Hoa Quả",
-      "description": "Vung tay chém quả hoặc chọc bóng mang đáp án đúng."
-    },
-    "fingerCount": {
-      "name": "Đếm Ngón Tay",
-      "description": "Giơ 1 đến 4 ngón tương ứng đáp án A đến D."
-    },
-    "flyingWords": {
-      "name": "Bắt Từ Bay",
-      "description": "Chạm tay vào từ đang bay để ghép thành câu hoàn chỉnh."
-    }
-  }
 }

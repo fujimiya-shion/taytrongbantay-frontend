@@ -7,5 +7,5 @@ import { createToken } from "./container";
  * Không dùng string key hay symbol tự tạo ở nơi khác.
  */
 export const TOKENS = {
-  HttpClient: createToken<HttpClient>("HttpClient"),
+    HttpClient: createToken<HttpClient>("HttpClient"),
 } as const;

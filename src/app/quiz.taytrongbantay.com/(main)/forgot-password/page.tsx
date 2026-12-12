@@ -5,14 +5,14 @@ import { PageContainer } from "@/sites/quiz.taytrongbantay.com/components/page-c
 import { ForgotPasswordForm } from "@/sites/quiz.taytrongbantay.com/features/account/components/forgot-password-form";
 
 export async function generateMetadata(): Promise<Metadata> {
-  const t = await getTranslations("quiz.auth.forgotPassword");
-  return { title: t("meta.title") };
+    const t = await getTranslations("quiz.auth.forgotPassword");
+    return { title: t("meta.title") };
 }
 
 export default function ForgotPasswordPage() {
-  return (
-    <PageContainer width="narrow">
-      <ForgotPasswordForm />
-    </PageContainer>
-  );
+    return (
+        <PageContainer width="narrow">
+            <ForgotPasswordForm />
+        </PageContainer>
+    );
 }

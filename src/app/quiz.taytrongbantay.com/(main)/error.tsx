@@ -7,13 +7,13 @@ import { PageContainer } from "@/sites/quiz.taytrongbantay.com/components/page-c
 
 /** Lỗi trong trang của layout chính — giữ header / footer. */
 export default function MainError({ error, retry }: { error: unknown; retry: () => void }) {
-  useEffect(() => {
-    console.error(error);
-  }, [error]);
+    useEffect(() => {
+        console.error(error);
+    }, [error]);
 
-  return (
-    <PageContainer>
-      <ErrorState onRetry={retry} />
-    </PageContainer>
-  );
+    return (
+        <PageContainer>
+            <ErrorState onRetry={retry} />
+        </PageContainer>
+    );
 }
