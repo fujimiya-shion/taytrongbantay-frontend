@@ -4,5 +4,5 @@ import type { IHealthRepository } from "../repositories/health/health.repository
 
 /** Token riêng của site quiz.taytrongbantay.com (tiền tố `quiz.` để không trùng site khác). */
 export const QUIZ_TOKENS = {
-  HealthRepository: createToken<IHealthRepository>("quiz.HealthRepository"),
+    HealthRepository: createToken<IHealthRepository>("quiz.HealthRepository"),
 } as const;

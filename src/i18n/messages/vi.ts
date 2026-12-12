@@ -10,9 +10,9 @@ import { mainSite } from "@/sites/taytrongbantay.com/site.config";
  * (namespace lấy từ `messagesNamespace` trong site.config).
  */
 const messages = {
-  ...sharedMessages,
-  [mainSite.messagesNamespace]: mainMessages,
-  [quizSite.messagesNamespace]: quizMessages,
+    ...sharedMessages,
+    [mainSite.messagesNamespace]: mainMessages,
+    [quizSite.messagesNamespace]: quizMessages,
 };
 
 export default messages;

@@ -1,0 +1,21 @@
+{
+    "province": {
+        "placeholder": "Tỉnh/Thành phố",
+        "label": "Tỉnh/Thành phố"
+    },
+    "church": {
+        "placeholder": "Tìm theo tên Hội thánh",
+        "label": "Hội thánh",
+        "notFound": "Không tìm thấy Hội thánh phù hợp",
+        "other": "Khác (Hội thánh không có trong danh sách)"
+    },
+    "other": {
+        "label": "Tên Hội thánh",
+        "placeholder": "Nhập tên Hội thánh của bạn"
+    },
+    "level": {
+        "chi_hoi": "Chi hội",
+        "hoi_nhanh": "Hội nhánh",
+        "diem_nhom": "Điểm nhóm"
+    }
+}

@@ -1,0 +1,24 @@
+{
+    "logo": {
+        "homeLink": "Tay Trong Bàn Tay — về trang chủ",
+        "tagline": "Game quiz tương tác"
+    },
+    "header": {
+        "joinRoom": "Vào phòng",
+        "signIn": "Đăng nhập",
+        "register": "Đăng ký",
+        "openMenu": "Mở menu",
+        "menuTitle": "Menu",
+        "mainNav": "Điều hướng chính"
+    },
+    "userMenu": {
+        "trigger": "Tài khoản của {name}",
+        "profile": "Hồ sơ",
+        "signOut": "Đăng xuất"
+    },
+    "footer": {
+        "about": "Game quiz điều khiển bằng bàn tay và khuôn mặt dành cho Thiếu niên các Hội thánh.",
+        "privacy": "Chính sách bảo mật",
+        "camera": "Hình camera chỉ xử lý trên thiết bị của bạn, không ghi và không gửi lên máy chủ."
+    }
+}

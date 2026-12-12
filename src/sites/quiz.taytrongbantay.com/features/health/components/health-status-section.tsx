@@ -12,14 +12,14 @@ import { HealthStatusPanel } from "./health-status-panel";
  * rồi chuyển xuống client component dưới dạng `Serialized` — không truyền entity/class qua ranh giới RSC.
  */
 export async function HealthStatusSection() {
-  await connection(); // dữ liệu theo từng request, không prerender
+    await connection(); // dữ liệu theo từng request, không prerender
 
-  const result = await resolveQuizServer(QUIZ_TOKENS.HealthRepository).check();
+    const result = await resolveQuizServer(QUIZ_TOKENS.HealthRepository).check();
 
-  return (
-    <HealthStatusPanel
-      initialStatus={result.ok ? result.data.serialize() : null}
-      initialErrorCode={result.ok ? null : result.error.code}
-    />
-  );
+    return (
+        <HealthStatusPanel
+            initialStatus={result.ok ? result.data.serialize() : null}
+            initialErrorCode={result.ok ? null : result.error.code}
+        />
+    );
 }

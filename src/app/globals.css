@@ -7,9 +7,65 @@
 @import "tailwindcss";
 
 @theme {
-  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif;
+    --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif;
+}
+
+/*
+ * Màu / bo góc theo site: mỗi site gắn biến `--ttbt-*` vào :root từ design tokens của nó
+ * (vd `sites/quiz.taytrongbantay.com/providers/design-tokens.ts`). Utility: `bg-brand`, `text-ink`, `border-line`, `rounded-card`,
+ * `shadow-hard`, `font-display`…
+ * Không viết mã màu hex hay class màu tùy ý (`text-[#…]`, `bg-orange-600`) trong component — dùng tên token.
+ */
+@theme inline {
+    --color-brand: var(--ttbt-color-brand);
+    --color-brand-strong: var(--ttbt-color-brand-strong);
+    --color-brand-soft: var(--ttbt-color-brand-soft);
+    --color-secondary: var(--ttbt-color-secondary);
+    --color-secondary-soft: var(--ttbt-color-secondary-soft);
+    --color-accent: var(--ttbt-color-accent);
+    --color-accent-soft: var(--ttbt-color-accent-soft);
+    --color-success: var(--ttbt-color-success);
+    --color-success-soft: var(--ttbt-color-success-soft);
+    --color-danger: var(--ttbt-color-danger);
+    --color-danger-soft: var(--ttbt-color-danger-soft);
+    --color-ink: var(--ttbt-color-ink);
+    --color-muted: var(--ttbt-color-muted);
+    --color-canvas: var(--ttbt-color-canvas);
+    --color-surface: var(--ttbt-color-surface);
+    --color-line: var(--ttbt-color-line);
+    --font-display: var(--ttbt-font-display, var(--ttbt-font-sans, var(--font-sans)));
+    --shadow-hard-sm: var(--ttbt-shadow-hard-sm);
+    --shadow-hard: var(--ttbt-shadow-hard);
+    --shadow-hard-lg: var(--ttbt-shadow-hard-lg);
+    --radius-control: var(--ttbt-radius-sm);
+    --radius-card: var(--ttbt-radius-md);
+    --radius-panel: var(--ttbt-radius-lg);
+}
+
+@theme {
+    --animate-marquee: marquee 40s linear infinite;
+
+    @keyframes marquee {
+        from {
+            transform: translateX(0);
+        }
+        to {
+            transform: translateX(-50%);
+        }
+    }
 }
 
 body {
-  font-family: var(--font-sans);
+    font-family: var(--ttbt-font-sans, var(--font-sans));
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
 }

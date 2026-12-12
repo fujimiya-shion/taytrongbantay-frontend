@@ -1,12 +1,12 @@
 {
-  "app": {
-    "name": "Tay Trong Bàn Tay",
-    "description": "Nền tảng Tay Trong Bàn Tay"
-  },
-  "notFound": {
-    "metaTitle": "404 · Không tìm thấy trang",
-    "title": "Không tìm thấy trang",
-    "description": "Trang bạn tìm không tồn tại hoặc đã bị di chuyển.",
-    "backHome": "Về trang chủ"
-  }
+    "app": {
+        "name": "Tay Trong Bàn Tay",
+        "description": "Nền tảng Tay Trong Bàn Tay"
+    },
+    "notFound": {
+        "metaTitle": "404 · Không tìm thấy trang",
+        "title": "Không tìm thấy trang",
+        "description": "Trang bạn tìm không tồn tại hoặc đã bị di chuyển.",
+        "backHome": "Về trang chủ"
+    }
 }

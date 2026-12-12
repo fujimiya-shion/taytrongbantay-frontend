@@ -25,7 +25,7 @@ Mẫu tham chiếu: **health** của site quiz — `src/sites/quiz.taytrongbanta
 | 6 | `S/ioc/tokens.ts` + `S/ioc/module.ts` | token trong `QUIZ_TOKENS` + bind trong `quizIocModule` (một chỗ cho cả client và server) |
 | 7 | `S/features/course/stores/course.store.ts` | `useCourseStore = create(...)` + `courseStoreCreator` để test |
 | 8 | `S/features/course/components/*.tsx` | Server section (lấy dữ liệu) + Client panel (UI) |
-| 9 | `src/app/quiz.taytrongbantay.com/courses/page.tsx` | page mỏng + metadata i18n + Suspense |
+| 9 | `src/app/quiz.taytrongbantay.com/(main)/courses/page.tsx` | page mỏng + metadata i18n + Suspense; chọn route group: `(main)` (header/footer) hoặc `(play)` (game toàn màn hình) |
 | 10 | `S/messages/vi/course.json` + `S/messages/vi/index.ts` | namespace `quiz.course` |
 | 11 | `*.test.ts(x)` cạnh từng file | skill `write-tests` |
 
@@ -44,14 +44,14 @@ export const CourseStatus = { Draft: "draft", Published: "published" } as const;
 export type CourseStatus = (typeof CourseStatus)[keyof typeof CourseStatus];
 
 export class Course extends BaseEntity {
-  @Field("id", { type: Number }) id!: number;
-  @Field("title", { type: String }) title!: string;
-  @Field("status", { type: String }) status!: CourseStatus;
-  @Field("start_date", { transformer: dmyDate }) startDate!: Date | null;   // backend trả d/m/Y
-  @Field("created_at", { type: Date }) createdAt!: Date | null;             // ISO-8601
-  @Nested(() => Lesson, "lessons", { array: true }) lessons!: Lesson[];
+    @Field("id", { type: Number }) id!: number;
+    @Field("title", { type: String }) title!: string;
+    @Field("status", { type: String }) status!: CourseStatus;
+    @Field("start_date", { transformer: dmyDate }) startDate!: Date | null;   // backend trả d/m/Y
+    @Field("created_at", { type: Date }) createdAt!: Date | null;             // ISO-8601
+    @Nested(() => Lesson, "lessons", { array: true }) lessons!: Lesson[];
 
-  get isPublished(): boolean { return this.status === CourseStatus.Published; }
+    get isPublished(): boolean { return this.status === CourseStatus.Published; }
 }
 ```
 Luôn ghi `type` tường minh (an toàn hơn suy luận từ `design:type` với union/nullable).
@@ -59,19 +59,19 @@ Luôn ghi `type` tường minh (an toàn hơn suy luận từ `design:type` vớ
 ### Repository
 ```ts
 export class CourseRepository extends BaseRepository implements ICourseRepository {
-  getBySlug(slug: string): Promise<ApiResult<Course>> {
-    return this.execute(async () => {
-      const response = await this.http.request({ url: QuizEndpoints.course.detail(slug) });
-      return EntityMapper.toEntity(Course, unwrapEnvelope(response.data));
-    });
-  }
+    getBySlug(slug: string): Promise<ApiResult<Course>> {
+        return this.execute(async () => {
+            const response = await this.http.request({ url: QuizEndpoints.course.detail(slug) });
+            return EntityMapper.toEntity(Course, unwrapEnvelope(response.data));
+        });
+    }
 
-  create(input: CreateCourseInput): Promise<ApiResult<Course>> {
-    return this.execute(async () => {
-      const response = await this.http.request({ url: QuizEndpoints.course.index, method: "POST", body: toCreateCourseBody(input) });
-      return EntityMapper.toEntity(Course, unwrapEnvelope(response.data));
-    });
-  }
+    create(input: CreateCourseInput): Promise<ApiResult<Course>> {
+        return this.execute(async () => {
+            const response = await this.http.request({ url: QuizEndpoints.course.index, method: "POST", body: toCreateCourseBody(input) });
+            return EntityMapper.toEntity(Course, unwrapEnvelope(response.data));
+        });
+    }
 }
 ```
 Body request: map camelCase → snake_case tại repository (hàm nhỏ hoặc `EntityMapper.toPlain(entity)`), không để component biết key backend.
@@ -81,13 +81,13 @@ Danh sách phân trang: tạo DTO trong `S/dtos/` (≥ 2 site: `src/shared/dtos/
 ```ts
 // tokens.ts
 export const QUIZ_TOKENS = {
-  HealthRepository: createToken<IHealthRepository>("quiz.HealthRepository"),
-  CourseRepository: createToken<ICourseRepository>("quiz.CourseRepository"),
+    HealthRepository: createToken<IHealthRepository>("quiz.HealthRepository"),
+    CourseRepository: createToken<ICourseRepository>("quiz.CourseRepository"),
 } as const;
 
 // module.ts
 export const quizIocModule: IocModule = (container) => {
-  container.bind(QUIZ_TOKENS.CourseRepository, (c) => new CourseRepository(c.resolve(TOKENS.HttpClient)));
+    container.bind(QUIZ_TOKENS.CourseRepository, (c) => new CourseRepository(c.resolve(TOKENS.HttpClient)));
 };
 ```
 Client dùng `resolveQuizClient` (`S/ioc/client.ts`), Server Component dùng `resolveQuizServer` (`S/ioc/server.ts`).
@@ -100,19 +100,19 @@ const initialState: CourseState = { course: null, loading: false, error: null, r
 
 /** Tách khỏi `create` để test với repository giả. */
 export const courseStoreCreator =
-  (getRepository: () => ICourseRepository): StateCreator<CourseStore> =>
-  (set) => ({
-    ...initialState,
-    async reload(slug) {
-      set({ loading: true, error: null });
-      const result = await getRepository().getBySlug(slug);
-      set(result.ok ? { course: result.data, loading: false, refreshed: true } : { error: result.error, loading: false, refreshed: true });
-    },
-    reset() { set(initialState); },
-  });
+    (getRepository: () => ICourseRepository): StateCreator<CourseStore> =>
+    (set) => ({
+        ...initialState,
+        async reload(slug) {
+            set({ loading: true, error: null });
+            const result = await getRepository().getBySlug(slug);
+            set(result.ok ? { course: result.data, loading: false, refreshed: true } : { error: result.error, loading: false, refreshed: true });
+        },
+        reset() { set(initialState); },
+    });
 
 export const useCourseStore = create<CourseStore>()(
-  courseStoreCreator(() => resolveQuizClient(QUIZ_TOKENS.CourseRepository)),
+    courseStoreCreator(() => resolveQuizClient(QUIZ_TOKENS.CourseRepository)),
 );
 ```
 Quy tắc (AGENTS.md §7): chỉ ghi store trong `useEffect`/event handler; **không nạp dữ liệu SSR vào store**;
@@ -123,11 +123,11 @@ Quy tắc (AGENTS.md §7): chỉ ghi store trong `useEffect`/event handler; **kh
 // course-detail-section.tsx (Server Component)
 import "server-only";
 export async function CourseDetailSection({ params }: { params: Promise<{ slug: string }> }) {
-  const { slug } = await params;
-  await connection();
-  const result = await resolveQuizServer(QUIZ_TOKENS.CourseRepository).getBySlug(slug);
-  return <CourseDetailPanel initialCourse={result.ok ? result.data.serialize() : null}
-                            initialErrorCode={result.ok ? null : result.error.code} />;
+    const { slug } = await params;
+    await connection();
+    const result = await resolveQuizServer(QUIZ_TOKENS.CourseRepository).getBySlug(slug);
+    return <CourseDetailPanel initialCourse={result.ok ? result.data.serialize() : null}
+                                                        initialErrorCode={result.ok ? null : result.error.code} />;
 }
 
 // course-detail-panel.tsx — "use client": hiển thị từ props, sau khi tải lại ở client thì theo store
@@ -137,21 +137,34 @@ const error = store.refreshed ? store.error : initialErrorCode ? new ApiExceptio
 ```
 Chỉ hiển thị (không thao tác ở client) → Server Component render thẳng, không cần client panel hay store.
 Chữ qua `useTranslations("quiz.course")`. Lỗi: `<Alert title={tErrors(error.code)} />` hoặc `useNotifier().apiError(error)`.
+Khi có lỗi tải dữ liệu cả khối: `<ErrorState description={tErrors(error.code)} onRetry={() => reload(slug)} />`.
 
 ### Page
+Đặt trong route group đúng layout (AGENTS.md §15): `app/<domain>/(main)/…` cho trang thường, `(play)/…` cho game.
+Khung trang dùng component nền của site, không tự viết header / container / màu:
+```tsx
+// src/app/quiz.taytrongbantay.com/(main)/courses/[slug]/page.tsx
+import { PageContainer } from "@/sites/quiz.taytrongbantay.com/components/page-container";
+import { PageSkeleton } from "@/sites/quiz.taytrongbantay.com/components/page-skeleton";
+```
 ```tsx
 export async function generateMetadata(): Promise<Metadata> {
-  const t = await getTranslations("quiz.course");
-  return { title: t("meta.title") };
+    const t = await getTranslations("quiz.course");
+    return { title: t("meta.title") };
 }
 export default function CoursePage({ params }: PageProps<"/quiz.taytrongbantay.com/courses/[slug]">) {
-  return (
-    <Suspense fallback={<CourseDetailSkeleton />}>
-      <CourseDetailSection params={params} />
-    </Suspense>
-  );
+    return (
+        <PageContainer>
+            <Suspense fallback={<PageSkeleton />}>
+                <CourseDetailSection params={params} />
+            </Suspense>
+        </PageContainer>
+    );
 }
 ```
+Trong component: tiêu đề trang bằng `PageHeader` (đúng một h1), trạng thái bằng `EmptyState` / `ErrorState`, link dạng nút bằng
+`LinkButton`, màu bằng utility theo token (`text-ink`, `text-muted`, `bg-surface`, `border-line`, `text-brand-strong`) —
+không mã hex, không `text-gray-500`. Component nền mới → thêm vào trang `/_ui`.
 `params` là Promise: truyền nguyên xuống và await bên trong component nằm dưới `<Suspense>` (cacheComponents).
 
 ## Feature chỉ có ở client (form, thao tác)

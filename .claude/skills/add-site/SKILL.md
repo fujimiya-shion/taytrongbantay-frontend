@@ -16,11 +16,11 @@ Site hiện có (mẫu để copy): `taytrongbantay.com` (chỉ có trang 404 "c
 ## Các bước (ví dụ `teacher.taytrongbantay.com`, `S = src/sites/teacher.taytrongbantay.com`)
 1. **Site config** `S/site.config.ts` (THUẦN dữ liệu — proxy đọc, không import React/antd):
    ```ts
-   export const teacherSite = defineSite({
-     key: "teacher.taytrongbantay.com",
-     defaultHosts: ["teacher.taytrongbantay.com", "teacher.localhost"], // domain production + subdomain dev
-     messagesNamespace: "teacher",
-   });
+     export const teacherSite = defineSite({
+         key: "teacher.taytrongbantay.com",
+         defaultHosts: ["teacher.taytrongbantay.com", "teacher.localhost"], // domain production + subdomain dev
+         messagesNamespace: "teacher",
+     });
    ```
    rồi thêm vào `SITES` trong `src/sites/registry.ts`: `export const SITES = [mainSite, quizSite, teacherSite] as const;`
 2. **Provider**: `S/providers/theme.ts` (`cssVar: { key: "ttbt-teacher" }`, token màu riêng) và
@@ -28,9 +28,9 @@ Site hiện có (mẫu để copy): `taytrongbantay.com` (chỉ có trang 404 "c
    `SiteProviders theme={teacherTheme}` — copy từ site quiz).
 3. **Route** `src/app/teacher.taytrongbantay.com/layout.tsx`:
    ```tsx
-   export default function TeacherSiteLayout({ children }: LayoutProps<"/teacher.taytrongbantay.com">) {
-     return <TeacherSiteProviders><main className="...">{children}</main></TeacherSiteProviders>;
-   }
+     export default function TeacherSiteLayout({ children }: LayoutProps<"/teacher.taytrongbantay.com">) {
+         return <TeacherSiteProviders><main className="...">{children}</main></TeacherSiteProviders>;
+     }
    ```
    + `page.tsx` (trang chủ site, mọi chữ qua i18n).
 4. **IoC** (khi site có repository): `S/ioc/tokens.ts` (`TEACHER_TOKENS`), `S/ioc/module.ts` (`teacherIocModule`),

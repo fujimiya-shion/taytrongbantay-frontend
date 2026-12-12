@@ -15,7 +15,7 @@ export type SiteKey = (typeof SITES)[number]["key"];
 export const SITE_KEYS: readonly SiteKey[] = SITES.map((site) => site.key);
 
 export const SITE_DEFINITIONS = Object.fromEntries(SITES.map((site) => [site.key, site])) as Readonly<
-  Record<SiteKey, SiteConfig<SiteKey>>
+    Record<SiteKey, SiteConfig<SiteKey>>
 >;
 
 /**
@@ -29,7 +29,7 @@ export const DEFAULT_DEV_SITE: SiteKey = "taytrongbantay.com";
  * `quiz.taytrongbantay.com` → `QUIZ_TAYTRONGBANTAY_COM` (env `SITE_HOSTS_QUIZ_TAYTRONGBANTAY_COM`).
  */
 export function siteEnvSuffix(siteKey: string): string {
-  return siteKey.toUpperCase().replace(/[^A-Z0-9]+/g, "_");
+    return siteKey.toUpperCase().replace(/[^A-Z0-9]+/g, "_");
 }
 
 /** Header proxy.ts gắn vào request đã rewrite: site key của request (đọc bằng `headers()` ở Server Component). */
@@ -39,21 +39,21 @@ export const SITE_HEADER = "x-ttbt-site";
 export const RESERVED_SEGMENTS = ["api", "healthz", "_next"] as const;
 
 export interface SiteResolverEnv {
-  enabledSites: string[] | undefined;
-  siteHosts(key: string): string[] | undefined;
-  /** Site cho host không khớp site nào. `null` = không fallback (production). */
-  fallbackSite: string | null;
+    enabledSites: string[] | undefined;
+    siteHosts(key: string): string[] | undefined;
+    /** Site cho host không khớp site nào. `null` = không fallback (production). */
+    fallbackSite: string | null;
 }
 
 export function stripPort(host: string): string {
-  return host
-    .trim()
-    .toLowerCase()
-    .replace(/:\d+$/, "");
+    return host
+        .trim()
+        .toLowerCase()
+        .replace(/:\d+$/, "");
 }
 
 export function isSiteKey(value: string | null | undefined): value is SiteKey {
-  return SITE_KEYS.some((key) => key === value);
+    return SITE_KEYS.some((key) => key === value);
 }
 
 /**
@@ -61,13 +61,13 @@ export function isSiteKey(value: string | null | undefined): value is SiteKey {
  * `null` khi không xác định được site hoặc site không được bật trong container này (`SITES`).
  */
 export function resolveSite(host: string | null, env: SiteResolverEnv): SiteKey | null {
-  if (!host) return null;
-  const hostname = stripPort(host);
-  const enabled = (key: SiteKey) => !env.enabledSites || env.enabledSites.includes(key);
+    if (!host) return null;
+    const hostname = stripPort(host);
+    const enabled = (key: SiteKey) => !env.enabledSites || env.enabledSites.includes(key);
 
-  for (const key of SITE_KEYS) {
-    const hosts = env.siteHosts(key) ?? SITE_DEFINITIONS[key].defaultHosts;
-    if (hosts.includes(hostname)) return enabled(key) ? key : null;
-  }
-  return isSiteKey(env.fallbackSite) && enabled(env.fallbackSite) ? env.fallbackSite : null;
+    for (const key of SITE_KEYS) {
+        const hosts = env.siteHosts(key) ?? SITE_DEFINITIONS[key].defaultHosts;
+        if (hosts.includes(hostname)) return enabled(key) ? key : null;
+    }
+    return isSiteKey(env.fallbackSite) && enabled(env.fallbackSite) ? env.fallbackSite : null;
 }

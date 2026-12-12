@@ -1,32 +1,32 @@
 {
-  "altLang": "en",
-  "scene": {
-    "title": "404: chú chiên đứng lạc bên con đường · a lamb standing lost beside the path",
-    "lamb": "Chú chiên · The lamb"
-  },
-  "lamb": {
-    "lost": {
-      "main": "Ủa… đường đâu rồi?",
-      "alt": "Huh… where did the path go?"
+    "altLang": "en",
+    "scene": {
+        "title": "404: chú chiên đứng lạc bên con đường · a lamb standing lost beside the path",
+        "lamb": "Chú chiên · The lamb"
     },
-    "home": {
-      "main": "Nút đỏ kia dẫn về nhà.",
-      "alt": "The red button leads home."
+    "lamb": {
+        "lost": {
+            "main": "Ủa… đường đâu rồi?",
+            "alt": "Huh… where did the path go?"
+        },
+        "home": {
+            "main": "Nút đỏ kia dẫn về nhà.",
+            "alt": "The red button leads home."
+        },
+        "found": {
+            "main": "Có người đang tìm mình đó.",
+            "alt": "Someone’s coming to find me."
+        }
     },
-    "found": {
-      "main": "Có người đang tìm mình đó.",
-      "alt": "Someone’s coming to find me."
-    }
-  },
-  "eyebrow": "<b>LỖI 404</b> · <alt>ERROR 404</alt>",
-  "heading": "Trang này đi lạc rồi <alt>This page wandered off</alt>",
-  "body": "Đường dẫn này không còn dẫn tới đâu cả. <alt>This link doesn’t lead anywhere anymore.</alt>",
-  "verse": {
-    "text": "“Hãy chung vui với ta, vì ta đã tìm được con chiên bị mất.”",
-    "altText": "“Rejoice with me, for I have found my sheep which was lost!”",
-    "reference": "Lu-ca 15:6 · <alt>Luke 15:6</alt>"
-  },
-  "home": "Về trang chủ <alt>Back to the home page</alt>",
-  "back": "Quay lại · <alt>Go back</alt>",
-  "brand": "TeenBible"
+    "eyebrow": "<b>LỖI 404</b> · <alt>ERROR 404</alt>",
+    "heading": "Trang này đi lạc rồi <alt>This page wandered off</alt>",
+    "body": "Đường dẫn này không còn dẫn tới đâu cả. <alt>This link doesn’t lead anywhere anymore.</alt>",
+    "verse": {
+        "text": "“Hãy chung vui với ta, vì ta đã tìm được con chiên bị mất.”",
+        "altText": "“Rejoice with me, for I have found my sheep which was lost!”",
+        "reference": "Lu-ca 15:6 · <alt>Luke 15:6</alt>"
+    },
+    "home": "Về trang chủ <alt>Back to the home page</alt>",
+    "back": "Quay lại · <alt>Go back</alt>",
+    "brand": "TeenBible"
 }

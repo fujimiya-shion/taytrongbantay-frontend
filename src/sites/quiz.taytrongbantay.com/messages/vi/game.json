@@ -1,0 +1,10 @@
+{
+    "exit": "Thoát",
+    "preview": {
+        "meta": {
+            "title": "Layout game (dev)"
+        },
+        "title": "Khu vực camera và khung game",
+        "description": "Layout toàn màn hình dành cho game (#21, #24)."
+    }
+}

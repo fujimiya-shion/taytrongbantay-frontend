@@ -4,10 +4,10 @@ import type { ApiException } from "@/lib/http/api-exception";
 export type ApiResult<T> = { readonly ok: true; readonly data: T } | { readonly ok: false; readonly error: ApiException };
 
 export const ApiResult = {
-  success<T>(data: T): ApiResult<T> {
-    return { ok: true, data };
-  },
-  failure<T = never>(error: ApiException): ApiResult<T> {
-    return { ok: false, error };
-  },
+    success<T>(data: T): ApiResult<T> {
+        return { ok: true, data };
+    },
+    failure<T = never>(error: ApiException): ApiResult<T> {
+        return { ok: false, error };
+    },
 };

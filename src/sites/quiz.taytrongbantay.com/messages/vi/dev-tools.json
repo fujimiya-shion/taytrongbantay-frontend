@@ -1,0 +1,26 @@
+{
+    "trigger": "Công cụ dev",
+    "badge": "Dev tools",
+    "groups": {
+        "uiKit": "Bộ UI",
+        "pages": "Trang",
+        "verifyEmail": "Xác thực email"
+    },
+    "links": {
+        "uiKit": "Bộ UI (/_ui)",
+        "gameLayout": "Layout game (/_ui/game)",
+        "home": "Trang chủ",
+        "signIn": "Đăng nhập",
+        "register": "Đăng ký",
+        "registerPending": "Chờ duyệt",
+        "forgotPassword": "Quên mật khẩu",
+        "resetPassword": "Đặt lại mật khẩu",
+        "profile": "Hồ sơ",
+        "health": "Trạng thái hệ thống",
+        "notFound": "Trang 404",
+        "verifySent": "Đã gửi email",
+        "verifyVerified": "Đã xác thực",
+        "verifyExpired": "Liên kết hết hạn",
+        "verifyInvalid": "Liên kết không hợp lệ"
+    }
+}

@@ -6,5 +6,5 @@ import { MainSiteProviders } from "@/sites/taytrongbantay.com/providers/site-pro
  * (khai báo ở `sites/not-found.tsx`). Thêm trang thật bằng `page.tsx` trong thư mục này.
  */
 export default function MainSiteLayout({ children }: LayoutProps<"/taytrongbantay.com">) {
-  return <MainSiteProviders>{children}</MainSiteProviders>;
+    return <MainSiteProviders>{children}</MainSiteProviders>;
 }

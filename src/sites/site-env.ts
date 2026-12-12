@@ -10,9 +10,9 @@ import { DEFAULT_DEV_SITE, siteEnvSuffix, type SiteResolverEnv } from "./registr
  *   Cách chính để chọn site ở local là subdomain `<site>.localhost`; production không có fallback.
  */
 export function siteResolverEnv(): SiteResolverEnv {
-  return {
-    enabledSites: serverEnv.enabledSites,
-    siteHosts: (key) => serverEnv.list(`SITE_HOSTS_${siteEnvSuffix(key)}`),
-    fallbackSite: serverEnv.isProduction ? null : (serverEnv.devSite ?? DEFAULT_DEV_SITE),
-  };
+    return {
+        enabledSites: serverEnv.enabledSites,
+        siteHosts: (key) => serverEnv.list(`SITE_HOSTS_${siteEnvSuffix(key)}`),
+        fallbackSite: serverEnv.isProduction ? null : (serverEnv.devSite ?? DEFAULT_DEV_SITE),
+    };
 }

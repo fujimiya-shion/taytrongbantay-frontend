@@ -49,13 +49,14 @@ Tài liệu cho người: `README.md`. Deploy: `docs/deploy.md`. Skill dùng chu
 - Backend: Laravel 13 API ở `~/Workspace/Laravel/taytrongbantay-backend` (nhánh `develop`), prefix `/api/v1`,
   envelope `{ success, code, message, data | errors }`. Đọc `Inbound/Rest/V1/{Route,Dto}` của module để biết field thật.
 - Một repo phục vụ **nhiều domain** (site), site key = chính domain: `taytrongbantay.com` (site chính, hiện chỉ có trang 404),
-  `quiz.taytrongbantay.com` (welcome + health check), sau này `teacher.…`.
+  `quiz.taytrongbantay.com` (game quiz: trang chủ vào phòng, tài khoản, game; còn `/health`), sau này `teacher.…`.
 
 ## 2. Lệnh
 
 ```bash
 npm run dev          # next dev (cần .env.local, xem .env.example)
-npm run lint         # eslint (gồm rule cấm chữ hardcode trong JSX)
+npm run lint         # eslint (gồm rule cấm chữ hardcode trong JSX + format thụt lề 4 dấu cách)
+npm run lint:fix     # eslint --fix: tự sửa format (thụt lề, khoảng trắng cuối dòng…)
 npm run typecheck    # next typegen && tsc --noEmit
 npm test             # vitest
 npm run build        # next build (output standalone)
@@ -93,7 +94,7 @@ src/
    ├─ site-env.ts          env cho resolver (SITES, SITE_HOSTS_*, DEV_SITE);  not-found.tsx: 404 theo site
    └─ <domain>/            ── MINI PROJECT của một site ──
       ├─ site.config.ts    key, host mặc định, namespace message — THUẦN dữ liệu (proxy đọc), không React/antd
-      ├─ providers/        theme.ts, site-providers.tsx
+      ├─ providers/        design-tokens.ts (nguồn token duy nhất), theme.ts (antd), fonts.ts, site-providers.tsx
       ├─ ioc/              tokens.ts, module.ts (binding), client.ts, server.ts (resolver)
       ├─ constants/        endpoints.ts — toàn bộ endpoint site dùng
       ├─ entities/         *.entity.ts
@@ -226,6 +227,9 @@ Server → Client: entity.serialize() → props Serialized<E> → EntityMapper.d
   store `*.store.ts` (hook `useXStore`), test `*.test.ts(x)` cạnh file được test.
 - Thư mục site và route site đặt đúng tên domain (`sites/quiz.taytrongbantay.com/`, `app/quiz.taytrongbantay.com/`).
 - Interface repository tiền tố `I` (`IHealthRepository`). Component PascalCase, file kebab-case.
+- Định dạng (cả team bắt buộc): thụt lề **4 dấu cách** cho mọi file code / JSON / CSS (YAML, template Ansible: 2), không tab,
+  không khoảng trắng cuối dòng. Editor: `.editorconfig` + `.vscode/settings.json`. TS/TSX/JS được ESLint `@stylistic` kiểm tra
+  trong `npm run lint` (CI chặn PR sai format) — sửa nhanh bằng `npm run lint:fix`.
 
 ## 13. Test
 
@@ -239,3 +243,33 @@ Server → Client: entity.serialize() → props Serialized<E> → EntityMapper.d
 - Commit: Conventional Commits (`feat(health): …`), PR body có `Closes #<n>`.
 - **Cấm** thêm `Co-Authored-By` của Claude hay bất kỳ mô hình AI nào, và cấm dòng "Generated with …" trong commit/PR.
 - Chỉ commit/push/tạo PR khi được yêu cầu. Không commit `.env*` (trừ `.env.example`).
+
+## 15. UI (design tokens, layout, component nền)
+
+Mẫu: site quiz (#47). Site mới làm theo cùng cách.
+
+- **Token**: `sites/<domain>/providers/design-tokens.ts` là nguồn DUY NHẤT cho màu / bo góc / kích thước. antd đọc qua `theme.ts`;
+  Tailwind đọc qua biến `--ttbt-*` (component `QuizTokensStyle` gắn vào `:root`, `globals.css` map trong `@theme inline`).
+  Dùng utility theo tên token: `bg-brand-strong`, `text-ink`, `text-muted`, `border-ink`, `bg-canvas`, `rounded-card`, `shadow-hard`…
+  **Cấm** mã hex và class màu tùy ý trong component của site có token (`text-[#…]`, `bg-orange-600`, `text-gray-500`). Thiếu màu → thêm token.
+- **Phong cách "playful"** (kiểu Duolingo): khối nổi = viền `border-2 border-ink` + bóng CỨNG `shadow-hard-sm|hard|hard-lg`
+  (không blur, **không gradient**, không bóng mờ); nút / nhãn dạng viên thuốc (`rounded-full`); tiêu đề `font-display`
+  (Baloo 2), đoạn văn Be Vietnam Pro; khối màu đặc (`Panel tone`), có thể nghiêng nhẹ (`-rotate-1`) cho thẻ trang trí —
+  không nghiêng form / ô nhập. Nhấn từ trong tiêu đề bằng `Highlight` qua `t.rich` (`<mark>`, `<color>`).
+- Tương phản: chữ cỡ thường ≥ 4.5:1 — cặp màu dùng cho chữ khai báo trong `design-tokens.test.ts`. Site quiz: nút / link dùng
+  `brandStrong`, `brand` chỉ để trang trí; `accent` (vàng) không làm màu chữ. Đúng / sai luôn kèm icon (`FeedbackBadge`).
+- Palette và logo site quiz là **TẠM** (DEC-10 chưa chốt). Logo: luôn dùng `<Logo />` (`components/logo.tsx`), không tự vẽ.
+- Vùng chạm ≥ 44px (`controlHeight` của antd, `min-h-11`), cỡ chữ ô nhập 16px. Link điều hướng trông như nút: `LinkButton`
+  (next/link), không lồng antd `Button` trong `Link`.
+- **Layout** = route group trong `app/<domain>/`:
+  - `(main)`: header + footer — trang thường (trang chủ, tài khoản, hồ sơ…). Có `error.tsx` / `loading.tsx` riêng.
+  - `(play)`: toàn màn hình, không header — game / camera.
+  - Trình chiếu ACHD: chưa có (#41, DEC-15).
+  Trang mới chọn đúng group; không tự dựng header / footer trong page.
+- **Component nền** (`sites/<domain>/components/`): `Panel` (khối viền + bóng cứng, thay antd `Card`; `tone` chỉ gồm nền đã
+  kiểm tra tương phản), `Pill` (nhãn in hoa), `Highlight`, `PageContainer` (khung trang, `width` narrow/default/wide), `PageHeader`
+  (đúng một h1), `EmptyState`, `ErrorState`, `PageSkeleton`, `StateView`, `FeedbackBadge`, `LinkButton`, `Logo`, `icons.tsx`
+  (SVG nội bộ — không thêm thư viện icon nếu chưa hỏi).
+- 404 của site: khai báo trong `sites/not-found.tsx`; render ngoài layout site nên tự gắn `QuizTokensStyle`.
+- `/_ui` (thư mục `%5Fui` — `_x` là private folder của App Router): trang xem nhanh token + component, chỉ khi `next dev`
+  (`notFound()` ở bản build). Thêm component nền → thêm vào trang này.

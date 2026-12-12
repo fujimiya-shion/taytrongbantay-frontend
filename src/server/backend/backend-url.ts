@@ -8,20 +8,20 @@ import { appendQuery, normalizePath } from "@/lib/http/http-utils";
  * Mọi path khác → `${BACKEND_API_PREFIX}${path}`.
  */
 const BACKEND_ROOT_ROUTES: Readonly<Record<string, string>> = {
-  "/health": "/up",
+    "/health": "/up",
 };
 
 export function resolveBackendPath(path: string): string {
-  const normalized = normalizePath(path);
-  return BACKEND_ROOT_ROUTES[normalized] ?? `${serverEnv.backendApiPrefix}${normalized}`;
+    const normalized = normalizePath(path);
+    return BACKEND_ROOT_ROUTES[normalized] ?? `${serverEnv.backendApiPrefix}${normalized}`;
 }
 
 export function buildBackendUrl(path: string, query?: URLSearchParams | QueryParams): URL {
-  const url = new URL(`${serverEnv.backendUrl}${resolveBackendPath(path)}`);
-  if (query instanceof URLSearchParams) {
-    query.forEach((value, key) => url.searchParams.append(key, value));
-  } else {
-    appendQuery(url.searchParams, query);
-  }
-  return url;
+    const url = new URL(`${serverEnv.backendUrl}${resolveBackendPath(path)}`);
+    if (query instanceof URLSearchParams) {
+        query.forEach((value, key) => url.searchParams.append(key, value));
+    } else {
+        appendQuery(url.searchParams, query);
+    }
+    return url;
 }

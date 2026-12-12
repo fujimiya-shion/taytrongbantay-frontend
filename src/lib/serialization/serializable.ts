@@ -19,5 +19,5 @@ declare const SERIALIZED_ENTITY: unique symbol;
 export type Serialized<E> = JsonObject & { readonly [SERIALIZED_ENTITY]: E };
 
 export interface Serializable<E> {
-  serialize(): Serialized<E>;
+    serialize(): Serialized<E>;
 }

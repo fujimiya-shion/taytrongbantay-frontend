@@ -1,0 +1,19 @@
+{
+    "meta": {
+        "title": "Hồ sơ"
+    },
+    "title": "Hồ sơ của bạn",
+    "description": "Thông tin cá nhân dùng cho bảng xếp hạng và lịch sử chơi.",
+    "info": {
+        "title": "Thông tin cá nhân",
+        "edit": "Sửa",
+        "save": "Lưu thay đổi",
+        "cancel": "Hủy",
+        "accountType": "Vai trò",
+        "emailLocked": "Email dùng để đăng nhập, không thay đổi được."
+    },
+    "password": {
+        "title": "Đổi mật khẩu",
+        "submit": "Đổi mật khẩu"
+    }
+}

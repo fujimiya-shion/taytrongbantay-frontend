@@ -12,16 +12,16 @@ import { resolveQuizClient } from "../../../ioc/client";
  * trên server) — component nhận nó qua props `Serialized` và chỉ dùng store sau khi người dùng bấm kiểm tra lại.
  */
 export interface HealthState {
-  status: HealthStatus | null;
-  loading: boolean;
-  error: ApiException | null;
-  /** Đã kiểm tra lại ở client ít nhất một lần (từ đó hiển thị theo store thay vì props SSR). */
-  refreshed: boolean;
+    status: HealthStatus | null;
+    loading: boolean;
+    error: ApiException | null;
+    /** Đã kiểm tra lại ở client ít nhất một lần (từ đó hiển thị theo store thay vì props SSR). */
+    refreshed: boolean;
 }
 
 export interface HealthActions {
-  refresh(): Promise<void>;
-  reset(): void;
+    refresh(): Promise<void>;
+    reset(): void;
 }
 
 export type HealthStore = HealthState & HealthActions;
@@ -30,27 +30,27 @@ const initialState: HealthState = { status: null, loading: false, error: null, r
 
 /** Tách khỏi `create` để test với repository giả (`createStore` của zustand/vanilla), không cần React/IoC. */
 export const healthStoreCreator =
-  (getRepository: () => IHealthRepository): StateCreator<HealthStore> =>
-  (set, get) => ({
-    ...initialState,
+    (getRepository: () => IHealthRepository): StateCreator<HealthStore> =>
+        (set, get) => ({
+            ...initialState,
 
-    async refresh() {
-      if (get().loading) return;
-      set({ loading: true, error: null });
+            async refresh() {
+                if (get().loading) return;
+                set({ loading: true, error: null });
 
-      const result = await getRepository().check();
-      set(
-        result.ok
-          ? { status: result.data, loading: false, refreshed: true }
-          : { error: result.error, loading: false, refreshed: true },
-      );
-    },
+                const result = await getRepository().check();
+                set(
+                    result.ok
+                        ? { status: result.data, loading: false, refreshed: true }
+                        : { error: result.error, loading: false, refreshed: true },
+                );
+            },
 
-    reset() {
-      set(initialState);
-    },
-  });
+            reset() {
+                set(initialState);
+            },
+        });
 
 export const useHealthStore = create<HealthStore>()(
-  healthStoreCreator(() => resolveQuizClient(QUIZ_TOKENS.HealthRepository)),
+    healthStoreCreator(() => resolveQuizClient(QUIZ_TOKENS.HealthRepository)),
 );

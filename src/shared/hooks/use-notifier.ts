@@ -11,16 +11,16 @@ import type { ApiException } from "@/lib/http/api-exception";
  * `apiError(exception)` tự lấy câu thông báo i18n theo mã lỗi.
  */
 export function useNotifier() {
-  const { message } = App.useApp();
-  const tErrors = useTranslations("errors");
+    const { message } = App.useApp();
+    const tErrors = useTranslations("errors");
 
-  return useMemo(
-    () => ({
-      success: (text: string) => message.success(text),
-      info: (text: string) => message.info(text),
-      error: (text: string) => message.error(text),
-      apiError: (exception: ApiException) => message.error(tErrors(exception.code)),
-    }),
-    [message, tErrors],
-  );
+    return useMemo(
+        () => ({
+            success: (text: string) => message.success(text),
+            info: (text: string) => message.info(text),
+            error: (text: string) => message.error(text),
+            apiError: (exception: ApiException) => message.error(tErrors(exception.code)),
+        }),
+        [message, tErrors],
+    );
 }

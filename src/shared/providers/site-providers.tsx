@@ -12,11 +12,11 @@ import { ANTD_LOCALES } from "@/lib/i18n/antd-locale";
  * không truyền được từ Server Component nên không nhận qua props của layout.
  */
 export function SiteProviders({ theme, children }: { theme: ThemeConfig; children: ReactNode }) {
-  const locale = useLocale();
+    const locale = useLocale();
 
-  return (
-    <ConfigProvider theme={theme} locale={ANTD_LOCALES[locale]}>
-      <App>{children}</App>
-    </ConfigProvider>
-  );
+    return (
+        <ConfigProvider theme={theme} locale={ANTD_LOCALES[locale]}>
+            <App>{children}</App>
+        </ConfigProvider>
+    );
 }

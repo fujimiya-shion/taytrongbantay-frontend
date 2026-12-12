@@ -3,5 +3,5 @@
  * không gọi backend (backend chết không được làm container frontend bị restart).
  */
 export function GET(): Response {
-  return Response.json({ status: "ok" }, { headers: { "cache-control": "no-store" } });
+    return Response.json({ status: "ok" }, { headers: { "cache-control": "no-store" } });
 }
