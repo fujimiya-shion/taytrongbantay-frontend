@@ -4,16 +4,21 @@
     },
     "title": "Hồ sơ của bạn",
     "description": "Thông tin cá nhân dùng cho bảng xếp hạng và lịch sử chơi.",
+    "unauthorizedTitle": "Bạn chưa đăng nhập",
+    "unauthorizedDescription": "Vui lòng đăng nhập để xem và cập nhật hồ sơ của bạn.",
+    "signIn": "Đăng nhập",
     "info": {
         "title": "Thông tin cá nhân",
         "edit": "Sửa",
         "save": "Lưu thay đổi",
         "cancel": "Hủy",
         "accountType": "Vai trò",
-        "emailLocked": "Email dùng để đăng nhập, không thay đổi được."
+        "emailLocked": "Email dùng để đăng nhập, không thay đổi được.",
+        "saved": "Đã cập nhật thông tin cá nhân."
     },
     "password": {
         "title": "Đổi mật khẩu",
-        "submit": "Đổi mật khẩu"
+        "submit": "Đổi mật khẩu",
+        "changed": "Đã đổi mật khẩu thành công."
     }
 }

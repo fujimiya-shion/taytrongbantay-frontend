@@ -11,8 +11,10 @@ export const QuizEndpoints = {
         detail: (id: number) => `/churches/${id}`,
         provinces: "/provinces",
     },
-    /** Tài khoản đang đăng nhập (#106 — backend chưa có). */
+    /** Tài khoản đang đăng nhập (#106). */
     account: {
-        me: "/me",
+        me: "/profile",
+        updateProfile: "/profile",
+        changePassword: "/auth/change-password",
     },
 } as const;
