@@ -1,10 +1,12 @@
 "use client";
 
-import { Drawer } from "antd";
+import { Button, Drawer } from "antd";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 
+import { useSessionStore } from "../../stores/session.store";
 import { DevTools } from "../dev-tools";
 import { MenuIcon } from "../icons";
 import { LinkButton } from "../link-button";
@@ -17,12 +19,24 @@ export const JOIN_ROOM_HREF = "/#join-room";
 /**
  * Header của layout chính. Màn hình lớn: link hiện thẳng; điện thoại: gom vào Drawer.
  * `user` = null → nút Đăng nhập / Đăng ký; có `user` → menu tài khoản.
+ * `pending` (fallback lúc chưa đọc xong phiên): ẩn phần tài khoản để không nháy nút Đăng nhập với người đã đăng nhập.
  */
-export function SiteHeader({ user }: { user: HeaderUser | null }) {
+export function SiteHeader({ user, pending = false }: { user: HeaderUser | null; pending?: boolean }) {
     const t = useTranslations("quiz.layout");
+    const router = useRouter();
+    const signOut = useSessionStore((state) => state.signOut);
+    const signingOut = useSessionStore((state) => state.signingOut);
     // State UI cục bộ (mở / đóng menu điện thoại) — được phép dùng useState (AGENTS.md §7).
     const [menuOpen, setMenuOpen] = useState(false);
     const closeMenu = () => setMenuOpen(false);
+
+    async function handleSignOut() {
+        closeMenu();
+        await signOut();
+        // Cookie phiên đã bị gateway xóa → về trang chủ và render lại Server Component (header thành khách).
+        router.replace("/");
+        router.refresh();
+    }
 
     return (
         <header className="sticky top-0 z-20 border-b-2 border-ink bg-canvas">
@@ -39,8 +53,8 @@ export function SiteHeader({ user }: { user: HeaderUser | null }) {
                         <LinkButton href={JOIN_ROOM_HREF} variant="ghost">
                             {t("header.joinRoom")}
                         </LinkButton>
-                        {user ? (
-                            <UserMenu user={user} />
+                        {pending ? null : user ? (
+                            <UserMenu user={user} onSignOut={handleSignOut} />
                         ) : (
                             <>
                                 <LinkButton href="/sign-in" variant="secondary">
@@ -68,10 +82,15 @@ export function SiteHeader({ user }: { user: HeaderUser | null }) {
                     <LinkButton href={JOIN_ROOM_HREF} variant="secondary" size="lg">
                         {t("header.joinRoom")}
                     </LinkButton>
-                    {user ? (
-                        <LinkButton href="/profile" variant="secondary" size="lg">
-                            {t("userMenu.profile")}
-                        </LinkButton>
+                    {pending ? null : user ? (
+                        <>
+                            <LinkButton href="/profile" variant="secondary" size="lg">
+                                {t("userMenu.profile")}
+                            </LinkButton>
+                            <Button danger size="large" loading={signingOut} onClick={handleSignOut}>
+                                {t("userMenu.signOut")}
+                            </Button>
+                        </>
                     ) : (
                         <>
                             <LinkButton href="/sign-in" variant="secondary" size="lg">

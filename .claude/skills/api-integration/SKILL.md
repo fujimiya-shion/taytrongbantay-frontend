@@ -51,6 +51,9 @@ grep -rn "Route::" ~/Workspace/Laravel/taytrongbantay-backend/app/Module/*/Inbou
 ## Gateway (`src/app/api/[...path]` → `src/server/backend/gateway.ts`)
 - Chặn request không qua `inspectGatewayRequest` (Fetch Metadata + guard cookie + CSRF) → 403 `error_code: GATEWAY_FORBIDDEN`.
 - Chỉ chuyển tiếp header trong allowlist (request & response); không lộ `Set-Cookie`/`Location` của backend.
-- Khi có auth người dùng (backend chưa có): token lưu cookie httpOnly do gateway quản lý, gắn header ở gateway/FetchHttpClient —
-  thêm decorator/hàm ở `src/lib/http/` (hoặc `src/server/` nếu chỉ chạy server), **không** để token lộ ra JS. Bàn với người dùng trước khi thiết kế.
+- Auth người dùng (#14): token Sanctum nằm trong cookie httpOnly `AUTH_COOKIE`, **không** lộ ra JS
+  (`src/server/security/auth-session.ts`). Gateway: `POST /auth/login` thành công → cắt `data.token` khỏi body, ghi cookie;
+  mọi request → `Authorization: Bearer`; `POST /auth/logout` hoặc backend 401 → xóa cookie. Server Component: decorator
+  `AuthTokenHttpClient` đọc cookie (`readAuthToken`) — nơi gọi phải nằm trong `<Suspense>`. Sau đăng nhập / đăng xuất ở client:
+  `router.refresh()` để Server Component (header) đọc lại phiên.
 - Kiểm tra thủ công: curl thẳng `/api/...` phải nhận 403; trình duyệt (qua trang) phải 200.

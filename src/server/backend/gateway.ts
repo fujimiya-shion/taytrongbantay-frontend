@@ -5,7 +5,14 @@ import { type NextRequest, NextResponse } from "next/server";
 import { ApiErrorCode } from "@/lib/http/api-exception";
 import { serverEnv } from "@/server/config/server-env";
 import { applyGuardCookies } from "@/server/security/gateway-cookies";
-import { GATEWAY_FORBIDDEN_CODE, GUARD_COOKIE } from "@/lib/http/gateway-constants";
+import { AUTH_COOKIE, GATEWAY_FORBIDDEN_CODE, GUARD_COOKIE } from "@/lib/http/gateway-constants";
+import {
+    applyAuthCookie,
+    AUTH_SESSION_ROUTES,
+    bearerHeader,
+    clearAuthCookie,
+    extractLoginToken,
+} from "@/server/security/auth-session";
 import { inspectGatewayRequest } from "@/server/security/gateway-request-inspector";
 
 import { buildBackendUrl } from "./backend-url";
@@ -64,8 +71,8 @@ function extractBackendPath(request: NextRequest): string | null {
     return safe.length ? `/${safe.join("/")}` : null;
 }
 
-function buildUpstreamHeaders(request: NextRequest): Headers {
-    const headers = new Headers();
+function buildUpstreamHeaders(request: NextRequest, authToken: string | undefined): Headers {
+    const headers = new Headers(bearerHeader(authToken));
     for (const name of REQUEST_HEADER_ALLOWLIST) {
         const value = request.headers.get(name);
         if (value) headers.set(name, value);
@@ -94,11 +101,16 @@ export async function handleGatewayRequest(request: NextRequest): Promise<NextRe
     if (!path) return errorResponse(404, ApiErrorCode.NotFound, "invalid_path");
 
     const method = request.method.toUpperCase();
+    const authToken = request.cookies.get(AUTH_COOKIE)?.value || undefined;
+    const isLogin = method === "POST" && path === AUTH_SESSION_ROUTES.login;
+    const isLogout = method === "POST" && path === AUTH_SESSION_ROUTES.logout;
+    const secure = isSecureRequest(request);
     let upstream: Response;
     try {
         upstream = await fetch(buildBackendUrl(path, request.nextUrl.searchParams), {
             method,
-            headers: buildUpstreamHeaders(request),
+            // Đăng nhập không gửi token cũ: backend cấp token mới cho tài khoản vừa nhập.
+            headers: buildUpstreamHeaders(request, isLogin ? undefined : authToken),
             body: method === "GET" || method === "HEAD" ? undefined : await request.arrayBuffer(),
             signal: AbortSignal.timeout(serverEnv.backendTimeoutMs),
             cache: "no-store",
@@ -106,9 +118,12 @@ export async function handleGatewayRequest(request: NextRequest): Promise<NextRe
         });
     } catch (error) {
         const timedOut = error instanceof Error && error.name === "TimeoutError";
-        return timedOut
+        const failed = timedOut
             ? errorResponse(504, ApiErrorCode.Timeout, "backend_timeout")
             : errorResponse(502, ApiErrorCode.BadGateway, "backend_unreachable");
+        // Đăng xuất luôn bỏ phiên ở trình duyệt, kể cả khi không gọi được backend.
+        if (isLogout && authToken) clearAuthCookie(failed);
+        return failed;
     }
 
     const headers = new Headers();
@@ -118,11 +133,23 @@ export async function handleGatewayRequest(request: NextRequest): Promise<NextRe
     }
     // Backend redirect (3xx) không được lộ Location ra trình duyệt.
     const status = upstream.status >= 300 && upstream.status < 400 ? 502 : upstream.status;
-    const body = status === 204 || status === 304 || method === "HEAD" ? null : upstream.body;
-    const response = new NextResponse(body, { status, headers });
+    let response: NextResponse;
+
+    if (isLogin && status >= 200 && status < 300) {
+        // Token chỉ nằm trong cookie httpOnly; body trả về trình duyệt không còn `token`.
+        const login = extractLoginToken(await upstream.json().catch(() => null));
+        if (!login) return errorResponse(502, ApiErrorCode.BadGateway, "invalid_login_response");
+        response = NextResponse.json(login.body, { status, headers });
+        applyAuthCookie(response, login.token, { secure });
+    } else {
+        const body = status === 204 || status === 304 || method === "HEAD" ? null : upstream.body;
+        response = new NextResponse(body, { status, headers });
+        // Đăng xuất (mọi kết quả) hoặc token hết hạn / bị thu hồi (401) → bỏ cookie, trang về trạng thái khách.
+        if (authToken && (isLogout || status === 401)) clearAuthCookie(response);
+    }
 
     if (inspection.refreshed) {
-        applyGuardCookies(response, inspection.refreshed, { ttlSeconds, secure: isSecureRequest(request) });
+        applyGuardCookies(response, inspection.refreshed, { ttlSeconds, secure });
     }
     return response;
 }

@@ -2,7 +2,9 @@ import "server-only";
 
 import { cache } from "react";
 
+import { AuthTokenHttpClient } from "@/lib/http/decorators/auth-token.http-client";
 import { ErrorNormalizingHttpClient } from "@/lib/http/decorators/error-normalizing.http-client";
+import { readAuthToken } from "@/server/security/auth-cookie-reader";
 import { LoggingHttpClient } from "@/lib/http/decorators/logging.http-client";
 import { RetryHttpClient } from "@/lib/http/decorators/retry.http-client";
 import { TimingHttpClient } from "@/lib/http/decorators/timing.http-client";
@@ -15,7 +17,7 @@ import type { IocModule } from "@/lib/ioc/module";
 import { TOKENS } from "@/lib/ioc/tokens";
 
 function buildHttpClient(): HttpClient {
-    const timed: HttpClient = new TimingHttpClient(new FetchHttpClient());
+    const timed: HttpClient = new TimingHttpClient(new AuthTokenHttpClient(new FetchHttpClient(), readAuthToken));
     const logged = serverEnv.isProduction ? timed : new LoggingHttpClient(timed);
     return new ErrorNormalizingHttpClient(new RetryHttpClient(logged));
 }
