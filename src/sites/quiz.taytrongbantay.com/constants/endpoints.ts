@@ -15,4 +15,9 @@ export const QuizEndpoints = {
     account: {
         me: "/me",
     },
+    /** Quên / đặt lại mật khẩu (#104). */
+    passwordReset: {
+        forgot: "/auth/forgot-password",
+        reset: "/auth/reset-password",
+    },
 } as const;
