@@ -2,6 +2,7 @@ import { createToken } from "@/lib/ioc/container";
 
 import type { IAccountRepository } from "../repositories/account/account.repository.interface";
 import type { IChurchRepository } from "../repositories/church/church.repository.interface";
+import type { IEmailVerificationRepository } from "../repositories/email-verification/email-verification.repository.interface";
 import type { IHealthRepository } from "../repositories/health/health.repository.interface";
 import type { IRegistrationRepository } from "../repositories/registration/registration.repository.interface";
 
@@ -11,4 +12,5 @@ export const QUIZ_TOKENS = {
     ChurchRepository: createToken<IChurchRepository>("quiz.ChurchRepository"),
     AccountRepository: createToken<IAccountRepository>("quiz.AccountRepository"),
     RegistrationRepository: createToken<IRegistrationRepository>("quiz.RegistrationRepository"),
+    EmailVerificationRepository: createToken<IEmailVerificationRepository>("quiz.EmailVerificationRepository"),
 } as const;
