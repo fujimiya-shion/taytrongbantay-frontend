@@ -8,6 +8,7 @@ import { ChurchRepository } from "../repositories/church/church.repository";
 import { MockChurchRepository } from "../repositories/church/mock-church.repository";
 import { EmailVerificationRepository } from "../repositories/email-verification/email-verification.repository";
 import { HealthRepository } from "../repositories/health/health.repository";
+import { RegistrationRepository } from "../repositories/registration/registration.repository";
 import { MOCK_LATENCY_MS, QUIZ_DATA_SOURCES } from "./data-sources";
 import { QUIZ_TOKENS } from "./tokens";
 
@@ -17,6 +18,7 @@ import { QUIZ_TOKENS } from "./tokens";
  */
 export const quizIocModule: IocModule = (container) => {
     container.bind(QUIZ_TOKENS.HealthRepository, (c) => new HealthRepository(c.resolve(TOKENS.HttpClient)));
+    container.bind(QUIZ_TOKENS.RegistrationRepository, (c) => new RegistrationRepository(c.resolve(TOKENS.HttpClient)));
     container.bind(QUIZ_TOKENS.EmailVerificationRepository, (c) => new EmailVerificationRepository(c.resolve(TOKENS.HttpClient)));
 
     bindDataSource(container, QUIZ_TOKENS.ChurchRepository, QUIZ_DATA_SOURCES.church, {
