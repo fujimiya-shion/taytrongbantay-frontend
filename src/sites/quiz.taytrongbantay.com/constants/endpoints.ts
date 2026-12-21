@@ -15,4 +15,10 @@ export const QuizEndpoints = {
     account: {
         me: "/profile",
     },
+    /** Xác thực email (backend #98): link đã ký trong email + gửi lại (throttle). */
+    emailVerification: {
+        verify: (accountType: string, id: string, hash: string) =>
+            `/auth/email/verify/${encodeURIComponent(accountType)}/${encodeURIComponent(id)}/${encodeURIComponent(hash)}`,
+        resend: "/auth/email/resend",
+    },
 } as const;
