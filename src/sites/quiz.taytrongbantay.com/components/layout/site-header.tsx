@@ -4,9 +4,9 @@ import { Button, Drawer } from "antd";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 
-import { useSessionStore } from "../../stores/session.store";
+import { useAuthStore } from "../../stores/auth.store";
 import { DevTools } from "../dev-tools";
 import { MenuIcon } from "../icons";
 import { LinkButton } from "../link-button";
@@ -18,14 +18,26 @@ export const JOIN_ROOM_HREF = "/#join-room";
 
 /**
  * Header của layout chính. Màn hình lớn: link hiện thẳng; điện thoại: gom vào Drawer.
- * `user` = null → nút Đăng nhập / Đăng ký; có `user` → menu tài khoản.
- * `pending` (fallback lúc chưa đọc xong phiên): ẩn phần tài khoản để không nháy nút Đăng nhập với người đã đăng nhập.
+ * Người đang đăng nhập lấy từ `useAuthStore` (global): chỉ chọn `fullName` nên header không render lại khi phần khác
+ * của store đổi, và `/profile` chỉ được gọi một lần cho cả site.
+ * `hasSession`: có cookie phiên không (`null` = fallback lúc chưa đọc xong). Chưa biết / đang tải → ẩn phần tài khoản
+ * để không nháy nút Đăng nhập với người đã đăng nhập.
  */
-export function SiteHeader({ user, pending = false }: { user: HeaderUser | null; pending?: boolean }) {
+export function SiteHeader({ hasSession }: { hasSession: boolean | null }) {
     const t = useTranslations("quiz.layout");
     const router = useRouter();
-    const signOut = useSessionStore((state) => state.signOut);
-    const signingOut = useSessionStore((state) => state.signingOut);
+    const fullName = useAuthStore((state) => state.account?.fullName ?? null);
+    const isGuest = useAuthStore((state) => state.status === "guest");
+    const syncSession = useAuthStore((state) => state.syncSession);
+    const signOut = useAuthStore((state) => state.signOut);
+    const signingOut = useAuthStore((state) => state.signingOut);
+    const user = useMemo<HeaderUser | null>(() => (fullName === null ? null : { fullName }), [fullName]);
+    // Không có cookie, hoặc có cookie nhưng phiên đã hết hạn (store về khách) → nút Đăng nhập / Đăng ký.
+    const pending = !user && (hasSession === null || (hasSession && !isGuest));
+
+    useEffect(() => {
+        if (hasSession !== null) void syncSession(hasSession);
+    }, [hasSession, syncSession]);
     // State UI cục bộ (mở / đóng menu điện thoại) — được phép dùng useState (AGENTS.md §7).
     const [menuOpen, setMenuOpen] = useState(false);
     const closeMenu = () => setMenuOpen(false);

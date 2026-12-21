@@ -8,7 +8,7 @@ import { SiteHeaderSection } from "@/sites/quiz.taytrongbantay.com/components/la
 export default function MainLayout({ children }: { children: React.ReactNode }) {
     return (
         <div className="flex min-h-screen flex-col bg-canvas text-ink">
-            <Suspense fallback={<SiteHeader user={null} pending />}>
+            <Suspense fallback={<SiteHeader hasSession={null} />}>
                 <SiteHeaderSection />
             </Suspense>
             <main id="main" className="flex-1">

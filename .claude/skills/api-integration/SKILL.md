@@ -54,6 +54,9 @@ grep -rn "Route::" ~/Workspace/Laravel/taytrongbantay-backend/app/Module/*/Inbou
 - Auth người dùng (#14): token Sanctum nằm trong cookie httpOnly `AUTH_COOKIE`, **không** lộ ra JS
   (`src/server/security/auth-session.ts`). Gateway: `POST /auth/login` thành công → cắt `data.token` khỏi body, ghi cookie;
   mọi request → `Authorization: Bearer`; `POST /auth/logout` hoặc backend 401 → xóa cookie. Server Component: decorator
-  `AuthTokenHttpClient` đọc cookie (`readAuthToken`) — nơi gọi phải nằm trong `<Suspense>`. Sau đăng nhập / đăng xuất ở client:
-  `router.refresh()` để Server Component (header) đọc lại phiên.
+  `AuthTokenHttpClient` đọc cookie (`readAuthToken`) — nơi gọi phải nằm trong `<Suspense>`.
+- Người đang đăng nhập phía client: `useAuthStore` (global, `src/sites/quiz.taytrongbantay.com/stores/auth.store.ts`) —
+  `GET /profile` một lần cho cả site, dùng lại ở mọi nơi (`useAuthStore((s) => s.account?.fullName)`, `loadAccount()`).
+  Header chỉ nhận `hasSession` (có cookie hay không) từ Server Component. Đăng nhập → `setAccount`, đăng xuất → `signOut`,
+  rồi `router.refresh()` để Server Component đọc lại cookie.
 - Kiểm tra thủ công: curl thẳng `/api/...` phải nhận 403; trình duyệt (qua trang) phải 200.

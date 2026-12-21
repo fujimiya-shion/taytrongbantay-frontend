@@ -19,6 +19,7 @@ vi.mock("@/sites/quiz.taytrongbantay.com/ioc/client", () => ({ resolveQuizClient
 
 const { SignInForm } = await import("./sign-in-form");
 const { useSignInStore } = await import("../stores/sign-in.store");
+const { useAuthStore } = await import("@/sites/quiz.taytrongbantay.com/stores/auth.store");
 
 const m = messages.quiz.auth;
 const account = EntityMapper.toEntity(Account, { id: 1, full_name: "An", email: "an@x.vn", account_type: "youth", status: "active" });
@@ -49,7 +50,7 @@ beforeEach(() => {
 afterEach(cleanup);
 
 describe("SignInForm (#14)", () => {
-    it("đăng nhập thành công: gửi email đã trim + loại tài khoản, chuyển trang theo ?next= và làm mới header", async () => {
+    it("đăng nhập thành công: gửi email đã trim + loại tài khoản, đưa tài khoản vào AuthStore, chuyển trang theo ?next=", async () => {
         window.history.replaceState(null, "", "/sign-in?next=/profile");
         signIn.mockResolvedValue(ApiResult.success(account));
         renderForm();
@@ -59,6 +60,7 @@ describe("SignInForm (#14)", () => {
         await waitFor(() => expect(replace).toHaveBeenCalledWith("/profile"));
         expect(signIn).toHaveBeenCalledWith({ email: "an@x.vn", password: "secret123", account_type: "youth" });
         expect(refresh).toHaveBeenCalled();
+        expect(useAuthStore.getState()).toMatchObject({ status: "authenticated", account });
     });
 
     it("tài khoản chờ duyệt: hiện thông báo riêng, không chuyển trang", async () => {

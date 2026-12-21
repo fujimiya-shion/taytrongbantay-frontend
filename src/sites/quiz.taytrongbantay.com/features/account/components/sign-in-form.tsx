@@ -8,6 +8,7 @@ import { useEffect } from "react";
 
 import { ApiErrorCode } from "@/lib/http/api-exception";
 import { AccountType } from "@/sites/quiz.taytrongbantay.com/entities/account.entity";
+import { useAuthStore } from "@/sites/quiz.taytrongbantay.com/stores/auth.store";
 
 import { useAccountRules } from "../hooks/use-account-rules";
 import { classifySignInError, postSignInPath } from "../lib/sign-in";
@@ -26,8 +27,9 @@ const FIELD_NAMES = { email: "email", password: "password", account_type: "accou
 
 /**
  * Form đăng nhập (#14). Gọi `POST /auth/login` qua store; token nằm trong cookie httpOnly do gateway ghi.
- * Thành công → chuyển tới `?next=` (nếu an toàn) hoặc trang theo loại tài khoản, rồi `router.refresh()` để header
- * (Server Component) đọc phiên mới. Lỗi sai mật khẩu / chưa duyệt / bị khóa / thử quá nhiều lần có thông báo riêng.
+ * Thành công → đưa tài khoản vào `useAuthStore` (header hiện tên ngay, không gọi `/profile` lần nữa), chuyển tới
+ * `?next=` (nếu an toàn) hoặc trang theo loại tài khoản, rồi `router.refresh()` để Server Component đọc cookie mới.
+ * Lỗi sai mật khẩu / chưa duyệt / bị khóa / thử quá nhiều lần có thông báo riêng.
  */
 export function SignInForm() {
     const t = useTranslations("quiz.auth");
@@ -36,6 +38,7 @@ export function SignInForm() {
     const router = useRouter();
     const [form] = Form.useForm<SignInFormValues>();
     const { submitting, error, signIn, reset } = useSignInStore();
+    const setAccount = useAuthStore((state) => state.setAccount);
 
     useEffect(() => reset, [reset]);
 
@@ -51,6 +54,7 @@ export function SignInForm() {
     async function handleFinish(values: SignInFormValues) {
         const account = await signIn({ email: values.email.trim(), password: values.password, account_type: values.accountType });
         if (!account) return;
+        setAccount(account);
 
         // Đọc `?next=` lúc submit (event handler) — tránh `useSearchParams` buộc cả trang vào `<Suspense>`.
         const next = new URLSearchParams(window.location.search).get("next");
