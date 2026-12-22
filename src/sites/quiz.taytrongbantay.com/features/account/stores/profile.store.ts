@@ -8,6 +8,7 @@ import { resolveQuizClient } from "@/sites/quiz.taytrongbantay.com/ioc/client";
 import { QUIZ_TOKENS } from "@/sites/quiz.taytrongbantay.com/ioc/tokens";
 import type { IAccountRepository } from "@/sites/quiz.taytrongbantay.com/repositories/account/account.repository.interface";
 import type { IChurchRepository } from "@/sites/quiz.taytrongbantay.com/repositories/church/church.repository.interface";
+import { useAuthStore } from "@/sites/quiz.taytrongbantay.com/stores/auth.store";
 
 export interface ProfileState {
     account: Account | null;
@@ -39,7 +40,7 @@ const initialState: ProfileState = {
 };
 
 export const profileStoreCreator =
-    (getRepositories: () => { account: IAccountRepository; church: IChurchRepository }): StateCreator<ProfileStore> =>
+    (getRepositories: () => { account: Pick<IAccountRepository, "me">; church: IChurchRepository }): StateCreator<ProfileStore> =>
         (set, get) => ({
             ...initialState,
 
@@ -85,9 +86,10 @@ export const profileStoreCreator =
             },
         });
 
+/** Tài khoản lấy qua `useAuthStore` (global): đã có thì dùng lại, không gọi `/profile` lần nữa. */
 export const useProfileStore = create<ProfileStore>()(
     profileStoreCreator(() => ({
-        account: resolveQuizClient(QUIZ_TOKENS.AccountRepository),
+        account: { me: () => useAuthStore.getState().loadAccount() },
         church: resolveQuizClient(QUIZ_TOKENS.ChurchRepository),
     })),
 );
