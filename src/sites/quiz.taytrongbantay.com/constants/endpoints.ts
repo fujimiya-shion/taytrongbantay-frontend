@@ -11,9 +11,15 @@ export const QuizEndpoints = {
         detail: (id: number) => `/churches/${id}`,
         provinces: "/provinces",
     },
-    /** Tài khoản đang đăng nhập (#106 — backend chưa có). */
+    /** Tài khoản đang đăng nhập — `GET /profile` (backend #106, cần token). */
     account: {
-        me: "/me",
+        me: "/profile",
+    },
+    /** Xác thực email (backend #98): link đã ký trong email + gửi lại (throttle). */
+    emailVerification: {
+        verify: (accountType: string, id: string, hash: string) =>
+            `/auth/email/verify/${encodeURIComponent(accountType)}/${encodeURIComponent(id)}/${encodeURIComponent(hash)}`,
+        resend: "/auth/email/resend",
     },
     /** Quên / đặt lại mật khẩu (#104). */
     passwordReset: {

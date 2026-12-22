@@ -151,7 +151,7 @@ Server → Client: entity.serialize() → props Serialized<E> → EntityMapper.d
   (`"mock"` | `"api"`), `ioc/module.ts` bind bằng `bindDataSource` (`lib/ioc/data-source.ts`) → đổi một dòng là chuyển cả client
   lẫn server. Store / component chỉ biết interface, không biết đang dùng mock. Backend xong → đổi `"api"`, test, xóa mock.
 - Chuỗi decorator (ngoài → trong): client `ErrorNormalizing → Retry → Csrf → Timing → Axios`;
-  server `ErrorNormalizing → Retry → Logging(dev) → Timing → Fetch`.
+  server `ErrorNormalizing → Retry → Logging(dev) → Timing → AuthToken → Fetch` (`AuthToken` gắn token từ cookie phiên).
 
 ## 6. Entity, mapping, Serializable
 

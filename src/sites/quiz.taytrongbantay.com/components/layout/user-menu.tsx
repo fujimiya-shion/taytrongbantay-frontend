@@ -6,12 +6,12 @@ import { useTranslations } from "next-intl";
 
 import { UserIcon } from "../icons";
 
-/** Người dùng đang đăng nhập — chỉ phần header cần. Sẽ lấy từ auth store khi nối API (#14). */
+/** Người dùng đang đăng nhập — chỉ phần header cần (lấy từ `useAuthStore`). */
 export interface HeaderUser {
     fullName: string;
 }
 
-/** Menu tài khoản trên header khi đã đăng nhập. `onSignOut` do tầng auth cung cấp (#14). */
+/** Menu tài khoản trên header khi đã đăng nhập. `onSignOut` do `SiteHeader` cung cấp (`useAuthStore`). */
 export function UserMenu({ user, onSignOut }: { user: HeaderUser; onSignOut?: () => void }) {
     const t = useTranslations("quiz.layout.userMenu");
 

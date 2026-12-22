@@ -59,13 +59,18 @@ body {
     font-family: var(--ttbt-font-sans, var(--font-sans));
 }
 
+/*
+ * transition-duration phải là 0s (không phải 0.01ms): `transition-property` mặc định là `all`, nên một transition dù
+ * cực ngắn vẫn làm `inset` của popup antd (Dropdown, Select, Tooltip…) chưa đổi ngay lúc rc-trigger đo vị trí
+ * → popup bị đặt ngoài màn hình. 0s = không có transition, đổi style có hiệu lực ngay.
+ */
 @media (prefers-reduced-motion: reduce) {
     *,
     *::before,
     *::after {
         animation-duration: 0.01ms !important;
         animation-iteration-count: 1 !important;
-        transition-duration: 0.01ms !important;
+        transition-duration: 0s !important;
         scroll-behavior: auto !important;
     }
 }

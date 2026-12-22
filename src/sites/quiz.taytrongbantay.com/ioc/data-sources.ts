@@ -9,8 +9,8 @@ import type { DataSource } from "@/lib/ioc/data-source";
 export const QUIZ_DATA_SOURCES = {
     /** GET /churches, /provinces — backend #114. */
     church: "mock",
-    /** GET /me — backend #106. */
-    account: "mock",
+    /** GET /profile (#106), POST /auth/login|logout (#102) — backend đã có. */
+    account: "api",
 } satisfies Record<string, DataSource>;
 
 /** Độ trễ giả lập của repository mock (để thấy trạng thái loading); test chạy không trễ. */

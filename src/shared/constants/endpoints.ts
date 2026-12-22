@@ -6,5 +6,8 @@
 export const ApiEndpoints = {
     auth: {
         register: "/auth/register",
+        /** Gateway bắt riêng hai path này để ghi / xóa cookie phiên (`server/security/auth-session.ts`). */
+        login: "/auth/login",
+        logout: "/auth/logout",
     },
 } as const;
