@@ -22,7 +22,8 @@ describe("profile store", () => {
     });
 
     it("lỗi khi tải tài khoản → error, reset về ban đầu", async () => {
-        const account = { me: vi.fn().mockResolvedValue(ApiResult.failure(new ApiException({ code: ApiErrorCode.Unauthorized }))) };
+        const account = new MockAccountRepository();
+        vi.spyOn(account, "me").mockResolvedValue(ApiResult.failure(new ApiException({ code: ApiErrorCode.Unauthorized })));
         const store = createStore(profileStoreCreator(() => ({ account, church: new MockChurchRepository() })));
         await store.getState().load();
         expect(store.getState().error?.code).toBe(ApiErrorCode.Unauthorized);

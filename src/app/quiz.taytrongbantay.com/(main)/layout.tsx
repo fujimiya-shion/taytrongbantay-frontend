@@ -1,11 +1,16 @@
+import { Suspense } from "react";
+
 import { SiteFooter } from "@/sites/quiz.taytrongbantay.com/components/layout/site-footer";
 import { SiteHeader } from "@/sites/quiz.taytrongbantay.com/components/layout/site-header";
+import { SiteHeaderSection } from "@/sites/quiz.taytrongbantay.com/components/layout/site-header-section";
 
-/** Layout chính: header + nội dung + footer. Người dùng đăng nhập (menu tài khoản) nối ở #14 — hiện luôn là khách. */
+/** Layout chính: header (kèm người đang đăng nhập, đọc theo request nên nằm trong `<Suspense>`) + nội dung + footer. */
 export default function MainLayout({ children }: { children: React.ReactNode }) {
     return (
         <div className="flex min-h-screen flex-col bg-canvas text-ink">
-            <SiteHeader user={null} />
+            <Suspense fallback={<SiteHeader hasSession={null} />}>
+                <SiteHeaderSection />
+            </Suspense>
             <main id="main" className="flex-1">
                 {children}
             </main>
