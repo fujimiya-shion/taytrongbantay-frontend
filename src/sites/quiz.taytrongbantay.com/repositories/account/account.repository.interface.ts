@@ -1,9 +1,10 @@
 import type { ApiResult } from "@/lib/http/api-result";
+import type { ChangePasswordRequest, UpdateProfileRequest } from "@/sites/quiz.taytrongbantay.com/dtos/profile.dto";
 import type { SignInRequest } from "@/sites/quiz.taytrongbantay.com/dtos/sign-in.request";
 import type { Account } from "@/sites/quiz.taytrongbantay.com/entities/account.entity";
 
 export interface IAccountRepository {
-    /** Tài khoản đang đăng nhập (hồ sơ). Khách / token hết hạn → lỗi `UNAUTHORIZED`. */
+    /** Tài khoản đang đăng nhập (`GET /profile`). Khách / token hết hạn → lỗi `UNAUTHORIZED`. */
     me(): Promise<ApiResult<Account>>;
 
     /**
@@ -14,4 +15,10 @@ export interface IAccountRepository {
 
     /** Đăng xuất: thu hồi token ở backend; gateway luôn xóa cookie phiên. */
     signOut(): Promise<ApiResult<void>>;
+
+    /** Cập nhật thông tin cá nhân (`PUT /profile`). */
+    updateProfile(request: UpdateProfileRequest): Promise<ApiResult<Account>>;
+
+    /** Đổi mật khẩu (`PUT /auth/change-password`). Lỗi sai mật khẩu hiện tại → 422 `errors.current_password`. */
+    changePassword(request: ChangePasswordRequest): Promise<ApiResult<void>>;
 }

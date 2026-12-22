@@ -5,11 +5,12 @@ import { EntityMapper } from "@/lib/mapping/entity.mapper";
 import { ApiEndpoints } from "@/shared/constants/endpoints";
 import { QuizEndpoints } from "@/sites/quiz.taytrongbantay.com/constants/endpoints";
 import type { SignInRequest } from "@/sites/quiz.taytrongbantay.com/dtos/sign-in.request";
+import type { ChangePasswordRequest, UpdateProfileRequest } from "@/sites/quiz.taytrongbantay.com/dtos/profile.dto";
 import { Account } from "@/sites/quiz.taytrongbantay.com/entities/account.entity";
 
 import type { IAccountRepository } from "./account.repository.interface";
 
-/** Hồ sơ (`GET /profile`, #106) + đăng nhập / đăng xuất (`POST /auth/login|logout`, #102) của backend Identity. */
+/** Hồ sơ (`GET/PUT /profile`) và đổi mật khẩu (`PUT /auth/change-password`, backend #106). */
 export class AccountRepository extends BaseRepository implements IAccountRepository {
     me(): Promise<ApiResult<Account>> {
         return this.execute(async () => {
@@ -34,6 +35,27 @@ export class AccountRepository extends BaseRepository implements IAccountReposit
     signOut(): Promise<ApiResult<void>> {
         return this.execute(async () => {
             await this.http.request({ method: "POST", url: ApiEndpoints.auth.logout });
+        });
+    }
+
+    updateProfile(request: UpdateProfileRequest): Promise<ApiResult<Account>> {
+        return this.execute(async () => {
+            const response = await this.http.request<unknown, UpdateProfileRequest>({
+                method: "PUT",
+                url: QuizEndpoints.account.updateProfile,
+                body: request,
+            });
+            return EntityMapper.toEntity(Account, unwrapEnvelope(response.data));
+        });
+    }
+
+    changePassword(request: ChangePasswordRequest): Promise<ApiResult<void>> {
+        return this.execute(async () => {
+            await this.http.request<unknown, ChangePasswordRequest>({
+                method: "PUT",
+                url: QuizEndpoints.account.changePassword,
+                body: request,
+            });
         });
     }
 }

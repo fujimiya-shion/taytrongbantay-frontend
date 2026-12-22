@@ -14,6 +14,8 @@ export const QuizEndpoints = {
     /** Tài khoản đang đăng nhập — `GET /profile` (backend #106, cần token). */
     account: {
         me: "/profile",
+        updateProfile: "/profile",
+        changePassword: "/auth/change-password",
     },
     /** Xác thực email (backend #98): link đã ký trong email + gửi lại (throttle). */
     emailVerification: {
