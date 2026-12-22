@@ -11,6 +11,7 @@ import { EntityMapper } from "@/lib/mapping/entity.mapper";
 import { Account, AccountStatus, AccountType } from "@/sites/quiz.taytrongbantay.com/entities/account.entity";
 import { QUIZ_TOKENS } from "@/sites/quiz.taytrongbantay.com/ioc/tokens";
 import { MockChurchRepository } from "@/sites/quiz.taytrongbantay.com/repositories/church/mock-church.repository";
+import { useAuthStore } from "@/sites/quiz.taytrongbantay.com/stores/auth.store";
 
 globalThis.ResizeObserver ??= class {
     observe() {}
@@ -67,6 +68,7 @@ beforeEach(() => {
     changePasswordMock.mockReset();
     useProfileStore.getState().reset();
     useChangePasswordStore.getState().reset();
+    useAuthStore.setState(useAuthStore.getInitialState(), true);
 });
 afterEach(cleanup);
 

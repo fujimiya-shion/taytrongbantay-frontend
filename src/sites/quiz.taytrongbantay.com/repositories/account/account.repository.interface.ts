@@ -1,4 +1,6 @@
 import type { ApiResult } from "@/lib/http/api-result";
+import type { ChangePasswordRequest, UpdateProfileRequest } from "@/sites/quiz.taytrongbantay.com/dtos/profile.dto";
+import type { SignInRequest } from "@/sites/quiz.taytrongbantay.com/dtos/sign-in.request";
 import type { Account } from "@/sites/quiz.taytrongbantay.com/entities/account.entity";
 
 export interface IAccountRepository {

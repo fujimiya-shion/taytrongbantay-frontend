@@ -17,4 +17,15 @@ export const QuizEndpoints = {
         updateProfile: "/profile",
         changePassword: "/auth/change-password",
     },
+    /** Xác thực email (backend #98): link đã ký trong email + gửi lại (throttle). */
+    emailVerification: {
+        verify: (accountType: string, id: string, hash: string) =>
+            `/auth/email/verify/${encodeURIComponent(accountType)}/${encodeURIComponent(id)}/${encodeURIComponent(hash)}`,
+        resend: "/auth/email/resend",
+    },
+    /** Quên / đặt lại mật khẩu (#104). */
+    passwordReset: {
+        forgot: "/auth/forgot-password",
+        reset: "/auth/reset-password",
+    },
 } as const;

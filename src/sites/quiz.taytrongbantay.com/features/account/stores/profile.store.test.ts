@@ -47,8 +47,7 @@ describe("profile store", () => {
         const account = {
             me: vi.fn(),
             updateProfile: vi.fn().mockResolvedValue(ApiResult.failure(saveError)),
-            changePassword: vi.fn(),
-        } as IAccountRepository;
+        } satisfies Pick<IAccountRepository, "me" | "updateProfile">;
         const store = createStore(profileStoreCreator(() => ({ account, church: new MockChurchRepository() })));
 
         const updated = await store.getState().update({
@@ -69,8 +68,7 @@ describe("profile store", () => {
         const account = {
             me: vi.fn().mockResolvedValue(ApiResult.failure(new ApiException({ code: ApiErrorCode.Unauthorized }))),
             updateProfile: vi.fn(),
-            changePassword: vi.fn(),
-        } as IAccountRepository;
+        } satisfies Pick<IAccountRepository, "me" | "updateProfile">;
         const store = createStore(profileStoreCreator(() => ({ account, church: new MockChurchRepository() })));
         await store.getState().load();
         expect(store.getState().error?.code).toBe(ApiErrorCode.Unauthorized);

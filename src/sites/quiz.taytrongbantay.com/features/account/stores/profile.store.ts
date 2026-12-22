@@ -40,7 +40,7 @@ const initialState: ProfileState = {
 };
 
 export const profileStoreCreator =
-    (getRepositories: () => { account: Pick<IAccountRepository, "me">; church: IChurchRepository }): StateCreator<ProfileStore> =>
+    (getRepositories: () => { account: Pick<IAccountRepository, "me" | "updateProfile">; church: IChurchRepository }): StateCreator<ProfileStore> =>
         (set, get) => ({
             ...initialState,
 
@@ -89,7 +89,14 @@ export const profileStoreCreator =
 /** Tài khoản lấy qua `useAuthStore` (global): đã có thì dùng lại, không gọi `/profile` lần nữa. */
 export const useProfileStore = create<ProfileStore>()(
     profileStoreCreator(() => ({
-        account: { me: () => useAuthStore.getState().loadAccount() },
+        account: {
+            me: () => useAuthStore.getState().loadAccount(),
+            async updateProfile(request) {
+                const result = await resolveQuizClient(QUIZ_TOKENS.AccountRepository).updateProfile(request);
+                if (result.ok) useAuthStore.getState().setAccount(result.data);
+                return result;
+            },
+        },
         church: resolveQuizClient(QUIZ_TOKENS.ChurchRepository),
     })),
 );
