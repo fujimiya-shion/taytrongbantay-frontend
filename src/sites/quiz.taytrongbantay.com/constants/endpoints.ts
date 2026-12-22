@@ -21,4 +21,9 @@ export const QuizEndpoints = {
             `/auth/email/verify/${encodeURIComponent(accountType)}/${encodeURIComponent(id)}/${encodeURIComponent(hash)}`,
         resend: "/auth/email/resend",
     },
+    /** Quên / đặt lại mật khẩu (#104). */
+    passwordReset: {
+        forgot: "/auth/forgot-password",
+        reset: "/auth/reset-password",
+    },
 } as const;
