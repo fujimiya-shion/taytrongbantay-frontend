@@ -91,6 +91,7 @@ export const avatarStoreCreator =
 export const useAvatarStore = create<AvatarStore>()(
     avatarStoreCreator(
         () => resolveQuizClient(QUIZ_TOKENS.AccountRepository),
-        (account) => useAuthStore.getState().setAccount(account),
+        // Không dùng `setAccount`: response về sau khi đã đăng xuất không được đăng nhập lại tài khoản cũ.
+        (account) => useAuthStore.getState().applyAccountUpdate(account),
     ),
 );
