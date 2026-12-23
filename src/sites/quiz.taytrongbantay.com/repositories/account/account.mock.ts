@@ -8,4 +8,5 @@ export const ACCOUNT_FIXTURE = {
     church_other: null,
     birth_date: "15/08/2012",
     status: "active",
+    avatar_url: null as string | null,
 };

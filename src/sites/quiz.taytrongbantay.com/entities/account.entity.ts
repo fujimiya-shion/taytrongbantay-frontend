@@ -48,4 +48,8 @@ export class Account extends BaseEntity {
 
     @Field("status", { type: String })
     status!: AccountStatus;
+
+    /** URL công khai của ảnh đại diện (đã cắt vuông 256×256); `null` → hiện chữ cái đầu của tên (`AccountAvatar`). */
+    @Field("avatar_url", { type: String })
+    avatarUrl!: string | null;
 }

@@ -17,6 +17,7 @@ interface MockAccountRecord {
     church_other: string | null;
     birth_date: string;
     status: string;
+    avatar_url: string | null;
 }
 
 /**
@@ -49,6 +50,22 @@ export class MockAccountRepository implements IAccountRepository {
         void _request;
         await simulateLatency(this.latencyMs);
         return ApiResult.success(undefined);
+    }
+
+    async updateAvatar(file: Blob): Promise<ApiResult<Account>> {
+        await simulateLatency(this.latencyMs);
+        if (this.current.avatar_url?.startsWith("blob:")) URL.revokeObjectURL(this.current.avatar_url);
+        // Mock không có media disk: hiện chính file vừa chọn (object URL của tab) như URL backend trả về.
+        const url = typeof URL.createObjectURL === "function" ? URL.createObjectURL(file) : "https://media.example.com/avatars/1.webp";
+        this.current = { ...this.current, avatar_url: url };
+        return ApiResult.success(EntityMapper.toEntity(Account, this.current));
+    }
+
+    async removeAvatar(): Promise<ApiResult<Account>> {
+        await simulateLatency(this.latencyMs);
+        if (this.current.avatar_url?.startsWith("blob:")) URL.revokeObjectURL(this.current.avatar_url);
+        this.current = { ...this.current, avatar_url: null };
+        return ApiResult.success(EntityMapper.toEntity(Account, this.current));
     }
 
     async signIn(request: SignInRequest): Promise<ApiResult<Account>> {

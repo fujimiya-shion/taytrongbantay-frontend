@@ -20,5 +20,27 @@
         "title": "Đổi mật khẩu",
         "submit": "Đổi mật khẩu",
         "changed": "Đã đổi mật khẩu thành công."
+    },
+    "avatar": {
+        "title": "Ảnh đại diện",
+        "alt": "Ảnh đại diện của {name}",
+        "previewAlt": "Xem trước ảnh đại diện mới",
+        "hint": "JPG, PNG hoặc WebP, tối đa 2 MB. Ảnh được cắt vuông ở giữa.",
+        "previewHint": "Đây là ảnh xem trước. Bấm “Lưu ảnh” để cập nhật.",
+        "choose": "Chọn ảnh",
+        "change": "Đổi ảnh",
+        "fileInput": "Chọn file ảnh đại diện",
+        "save": "Lưu ảnh",
+        "cancel": "Hủy",
+        "remove": "Gỡ ảnh",
+        "removeConfirm": "Gỡ ảnh đại diện?",
+        "removeConfirmDescription": "Tài khoản sẽ hiện chữ cái đầu của tên thay cho ảnh.",
+        "uploaded": "Đã cập nhật ảnh đại diện.",
+        "removed": "Đã gỡ ảnh đại diện.",
+        "errors": {
+            "type": "Chỉ nhận ảnh JPG, PNG hoặc WebP.",
+            "size": "Ảnh quá lớn: tối đa 2 MB.",
+            "invalid": "Không dùng được ảnh này. Hãy chọn ảnh JPG, PNG hoặc WebP hợp lệ, tối đa 2 MB."
+        }
     }
 }

@@ -7,6 +7,7 @@ import { useTranslations } from "next-intl";
 import { useEffect, useMemo, useState } from "react";
 
 import { useAuthStore } from "../../stores/auth.store";
+import { AccountAvatar } from "../account-avatar";
 import { DevTools } from "../dev-tools";
 import { MenuIcon } from "../icons";
 import { LinkButton } from "../link-button";
@@ -19,7 +20,7 @@ export const JOIN_ROOM_HREF = "/#join-room";
 /**
  * Header của layout chính. Màn hình lớn: link hiện thẳng; điện thoại: gom vào Drawer.
  * Người đang đăng nhập lấy từ `useAuthStore` (global): chỉ chọn `fullName` nên header không render lại khi phần khác
- * của store đổi, và `/profile` chỉ được gọi một lần cho cả site.
+ * của store đổi, và `/profile` chỉ được gọi một lần cho cả site. Ảnh đại diện đổi ở trang hồ sơ → header đổi theo (cùng store).
  * `hasSession`: có cookie phiên không (`null` = fallback lúc chưa đọc xong). Chưa biết / đang tải → ẩn phần tài khoản
  * để không nháy nút Đăng nhập với người đã đăng nhập.
  */
@@ -27,11 +28,13 @@ export function SiteHeader({ hasSession }: { hasSession: boolean | null }) {
     const t = useTranslations("quiz.layout");
     const router = useRouter();
     const fullName = useAuthStore((state) => state.account?.fullName ?? null);
+    const avatarUrl = useAuthStore((state) => state.account?.avatarUrl ?? null);
     const isGuest = useAuthStore((state) => state.status === "guest");
     const syncSession = useAuthStore((state) => state.syncSession);
     const signOut = useAuthStore((state) => state.signOut);
     const signingOut = useAuthStore((state) => state.signingOut);
-    const user = useMemo<HeaderUser | null>(() => (fullName === null ? null : { fullName }), [fullName]);
+    const user = useMemo<HeaderUser | null>(() => (fullName === null ? null : { fullName, avatarUrl }), [fullName, avatarUrl]);
+    // const user = fullName === null ? null : { fullName, avatarUrl };
     // Không có cookie, hoặc có cookie nhưng phiên đã hết hạn (store về khách) → nút Đăng nhập / Đăng ký.
     const pending = !user && (hasSession === null || (hasSession && !isGuest));
 
@@ -96,6 +99,10 @@ export function SiteHeader({ hasSession }: { hasSession: boolean | null }) {
                     </LinkButton>
                     {pending ? null : user ? (
                         <>
+                            <div className="flex items-center gap-3">
+                                <AccountAvatar name={user.fullName} url={user.avatarUrl} size="md" />
+                                <span className="min-w-0 truncate font-bold text-ink">{user.fullName}</span>
+                            </div>
                             <LinkButton href="/profile" variant="secondary" size="lg">
                                 {t("userMenu.profile")}
                             </LinkButton>

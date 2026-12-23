@@ -29,6 +29,7 @@ describe("Account", () => {
         church_other: "Hội thánh X",
         birth_date: "15/08/2012",
         status: "active",
+        avatar_url: null,
     };
 
     it("map UserResource, birth_date d/m/Y → Date", () => {
@@ -37,6 +38,12 @@ describe("Account", () => {
         expect(account.status).toBe(AccountStatus.Active);
         expect(account.churchId).toBeNull();
         expect(account.birthDate).toEqual(new Date(2012, 7, 15));
+    });
+
+    it("avatar_url: null khi chưa có ảnh, giữ nguyên URL khi có", () => {
+        expect(EntityMapper.toEntity(Account, json).avatarUrl).toBeNull();
+        const url = "https://media.example.com/avatars/1.webp";
+        expect(EntityMapper.toEntity(Account, { ...json, avatar_url: url }).avatarUrl).toBe(url);
     });
 
     it("round-trip serialize / deserialize (Server → Client)", () => {

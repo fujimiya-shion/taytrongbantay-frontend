@@ -4,6 +4,7 @@ import { Button, Input, Select } from "antd";
 import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 
+import { AccountAvatar } from "@/sites/quiz.taytrongbantay.com/components/account-avatar";
 import { EmptyState } from "@/sites/quiz.taytrongbantay.com/components/empty-state";
 import { ErrorState } from "@/sites/quiz.taytrongbantay.com/components/error-state";
 import { Highlight } from "@/sites/quiz.taytrongbantay.com/components/highlight";
@@ -139,9 +140,17 @@ export function UiKitPage() {
                     </div>
                 </Section>
 
+                <Section title={t("sections.avatars")}>
+                    <div className="flex flex-wrap items-end gap-4">
+                        <AccountAvatar name={t("samples.userName")} url={null} size="sm" />
+                        <AccountAvatar name={t("samples.userName")} url={null} size="md" />
+                        <AccountAvatar name={t("samples.userName")} url={null} size="lg" />
+                    </div>
+                </Section>
+
                 <Section title={t("sections.userMenu")}>
                     <div>
-                        <UserMenu user={{ fullName: t("samples.userName") }} />
+                        <UserMenu user={{ fullName: t("samples.userName"), avatarUrl: null }} />
                     </div>
                 </Section>
 
