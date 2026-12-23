@@ -708,7 +708,8 @@ curl -s http://localhost:3000/healthz            # {"status":"ok"}
   (DEC-xx) nằm ở repo backend. PR điền theo `.github/pull_request_template.md`.
 - Dependabot mở PR cập nhật dependency (minor / patch) mỗi thứ Hai vào `develop`; nâng major làm tay.
 - AI agent (Claude Code…) dùng bộ skill trong `.claude/skills/`: `implement-ticket`, `scaffold-feature`, `api-integration`,
-  `add-site`, `i18n`, `write-tests`.
+  `add-site`, `i18n`, `write-tests`; lên kế hoạch issue: `plan-issues` (mô tả nghiệp vụ → Epic → Story → Task),
+  `create-issue` (một issue) — dùng chung quy ước và script `gh_issues.py` với repo backend.
 
 ## Xử lý lỗi thường gặp
 
