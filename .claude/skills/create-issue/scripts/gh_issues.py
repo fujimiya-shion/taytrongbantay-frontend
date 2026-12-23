@@ -90,7 +90,8 @@ class Project:
             raise PlanError(f"Project không có field '{name}'. Có: {', '.join(sorted(self.fields))}")
         return self.fields[name]
 
-    def validate_value(self, name: str, value: str) -> None:
+    def validate_value(self, name: str, value) -> None:
+        value = str(value)  # JSON có thể cho số (vd Estimate: 3)
         f = self.field(name)
         if f["type"] == "ProjectV2SingleSelectField":
             options = [o["name"] for o in f["options"]]
@@ -99,7 +100,8 @@ class Project:
         elif name.lower().endswith("date") and not re.fullmatch(r"\d{4}-\d{2}-\d{2}", value):
             raise PlanError(f"Field '{name}' cần ngày YYYY-MM-DD, nhận '{value}'")
 
-    def set_value(self, item_id: str, name: str, value: str) -> None:
+    def set_value(self, item_id: str, name: str, value) -> None:
+        value = str(value)  # subprocess chỉ nhận chuỗi
         f = self.field(name)
         args = ["project", "item-edit", "--id", item_id, "--project-id", self.id, "--field-id", f["id"]]
         if f["type"] == "ProjectV2SingleSelectField":
@@ -235,6 +237,7 @@ def load_plan(path: Path) -> dict:
 def validate(plan: dict, project: Project, check_duplicates: bool) -> list[str]:
     errors: list[str] = []
     keys: dict[str, int] = {}
+    plan_ids: dict[str, str] = {}
     for idx, issue in enumerate(plan["issues"]):
         where = f"issues[{idx}] ({issue.get('key', '?')})"
         for req in ("key", "title", "body"):
@@ -244,6 +247,11 @@ def validate(plan: dict, project: Project, check_duplicates: bool) -> list[str]:
         if key in keys:
             errors.append(f"{where}: key '{key}' trùng")
         keys[key] = idx
+        m = ID_RE.search(issue.get("title", ""))
+        if m:
+            if m.group(0) in plan_ids:
+                errors.append(f"{where}: ID {m.group(0)} trùng với key '{plan_ids[m.group(0)]}' trong plan")
+            plan_ids.setdefault(m.group(0), key)
         repo_meta = RepoMeta.of(issue["repo"])
         for label in issue.get("labels", []):
             if label not in repo_meta.labels:
