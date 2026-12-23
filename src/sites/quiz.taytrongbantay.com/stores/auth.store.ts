@@ -37,6 +37,11 @@ export interface AuthActions {
     loadAccount(options?: { force?: boolean }): Promise<ApiResult<Account>>;
     /** Đăng nhập xong: dùng luôn tài khoản trong response `POST /auth/login`, không gọi `/profile` lần nữa. */
     setAccount(account: Account): void;
+    /**
+     * Kết quả một thao tác sửa tài khoản (vd ảnh đại diện) về muộn: chỉ áp dụng khi vẫn đang đăng nhập đúng tài khoản đó
+     * (cùng `id` + loại). Đã đăng xuất / đổi tài khoản trong lúc chờ → bỏ qua, không khôi phục phiên cũ.
+     */
+    applyAccountUpdate(account: Account): void;
     /** Đăng xuất. Luôn về khách: gateway xóa cookie kể cả khi backend lỗi (token đã hết hạn…). */
     signOut(): Promise<void>;
 }
@@ -98,6 +103,13 @@ export const authStoreCreator =
                 setAccount(account) {
                     generation += 1;
                     set({ status: "authenticated", account, error: null });
+                },
+
+                applyAccountUpdate(account) {
+                    const current = get().account;
+                    if (get().status !== "authenticated" || !current) return;
+                    if (current.id !== account.id || current.accountType !== account.accountType) return;
+                    set({ account });
                 },
 
                 async signOut() {

@@ -130,6 +130,37 @@ describe("AccountRepository (api)", () => {
         expect(request).toHaveBeenCalledWith({ method: "POST", url: "/auth/logout" });
         expect(result.ok).toBe(true);
     });
+
+    it("updateAvatar(): POST /me/avatar multipart (field `avatar`), map avatar_url mới", async () => {
+        const request = vi.fn().mockResolvedValue(ok({ ...MENTOR, avatar_url: "https://media.example.com/avatars/2.webp" }));
+        const file = new File([new Uint8Array([1, 2, 3])], "me.png", { type: "image/png" });
+
+        const result = await new AccountRepository({ request } as unknown as HttpClient).updateAvatar(file);
+
+        const sent = request.mock.calls[0][0];
+        expect(sent).toMatchObject({ method: "POST", url: "/me/avatar" });
+        expect(sent.body).toBeInstanceOf(FormData);
+        expect((sent.body as FormData).get("avatar")).toBeInstanceOf(Blob);
+        expect(result.ok && result.data.avatarUrl).toBe("https://media.example.com/avatars/2.webp");
+    });
+
+    it("updateAvatar(): 422 giữ fieldErrors.avatar, không ném", async () => {
+        const error = ApiException.fromResponse(422, { message: "invalid", errors: { avatar: ["The avatar must be an image."] } });
+        const request = vi.fn().mockRejectedValue(error);
+
+        const result = await new AccountRepository({ request } as unknown as HttpClient).updateAvatar(new Blob(["x"]));
+
+        expect(result.ok).toBe(false);
+        if (!result.ok) expect(result.error.firstFieldError("avatar")).toBe("The avatar must be an image.");
+    });
+
+    it("removeAvatar(): DELETE /me/avatar → avatarUrl null", async () => {
+        const request = vi.fn().mockResolvedValue(ok({ ...MENTOR, avatar_url: null }));
+        const result = await new AccountRepository({ request } as unknown as HttpClient).removeAvatar();
+
+        expect(request).toHaveBeenCalledWith({ method: "DELETE", url: "/me/avatar" });
+        expect(result.ok && result.data.avatarUrl).toBeNull();
+    });
 });
 
 describe("MockAccountRepository", () => {
@@ -152,6 +183,18 @@ describe("MockAccountRepository", () => {
             password_confirmation: "newpassword",
         });
         expect(changed.ok).toBe(true);
+    });
+
+    it("updateAvatar() / removeAvatar(): đặt rồi gỡ avatar_url", async () => {
+        const repo = new MockAccountRepository();
+        const initial = await repo.me();
+        expect(initial.ok && initial.data.avatarUrl).toBeNull();
+
+        const uploaded = await repo.updateAvatar(new Blob(["x"], { type: "image/png" }));
+        expect(uploaded.ok && uploaded.data.avatarUrl).toBeTruthy();
+
+        const removed = await repo.removeAvatar();
+        expect(removed.ok && removed.data.avatarUrl).toBeNull();
     });
 
     it("signIn() trả tài khoản mẫu đúng loại đã chọn", async () => {

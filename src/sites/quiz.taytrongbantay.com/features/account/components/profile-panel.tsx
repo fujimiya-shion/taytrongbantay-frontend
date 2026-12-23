@@ -23,12 +23,13 @@ import {
 } from "../lib/profile";
 import { useChangePasswordStore } from "../stores/change-password.store";
 import { useProfileStore } from "../stores/profile.store";
+import { AvatarSection } from "./avatar-section";
 import { BirthDateInput } from "./birth-date-input";
 import { ChurchPicker } from "./church-picker";
 
 /**
- * Trang hồ sơ (#16): xem / sửa thông tin cá nhân (trừ email, vai trò) qua `GET/PUT /profile`
- * và đổi mật khẩu qua `PUT /auth/change-password`.
+ * Trang hồ sơ (#16): ảnh đại diện (#62, `AvatarSection`), xem / sửa thông tin cá nhân (trừ email, vai trò)
+ * qua `GET/PUT /profile` và đổi mật khẩu qua `PUT /auth/change-password`.
  */
 export function ProfilePanel() {
     const t = useTranslations("quiz.profile");
@@ -130,6 +131,8 @@ export function ProfilePanel() {
         <>
             <PageHeader title={t("title")} description={t("description")} />
             <div className="flex flex-col gap-6">
+                <AvatarSection />
+
                 <Panel as="section" className="p-6 sm:p-8">
                     <div className="mb-5 flex items-center justify-between gap-3">
                         <h2 className="font-display text-2xl font-extrabold">{t("info.title")}</h2>

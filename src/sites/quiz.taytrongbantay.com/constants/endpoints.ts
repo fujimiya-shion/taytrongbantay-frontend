@@ -16,6 +16,8 @@ export const QuizEndpoints = {
         me: "/profile",
         updateProfile: "/profile",
         changePassword: "/auth/change-password",
+        /** `POST` (multipart, field `avatar`) tải lên / thay ảnh, `DELETE` gỡ ảnh — backend #213. */
+        avatar: "/me/avatar",
     },
     /** Xác thực email (backend #98): link đã ký trong email + gửi lại (throttle). */
     emailVerification: {

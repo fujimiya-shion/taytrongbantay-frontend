@@ -21,4 +21,13 @@ export interface IAccountRepository {
 
     /** Đổi mật khẩu (`PUT /auth/change-password`). Lỗi sai mật khẩu hiện tại → 422 `errors.current_password`. */
     changePassword(request: ChangePasswordRequest): Promise<ApiResult<void>>;
+
+    /**
+     * Tải lên / thay ảnh đại diện (`POST /me/avatar`, multipart field `avatar`); kết quả là tài khoản có `avatarUrl` mới.
+     * Backend nhận JPG / PNG / WebP ≤ 2 MB, tự cắt vuông ở giữa. Lỗi: 422 `errors.avatar` (sai loại, quá lớn, ảnh hỏng), 429.
+     */
+    updateAvatar(file: Blob): Promise<ApiResult<Account>>;
+
+    /** Gỡ ảnh đại diện (`DELETE /me/avatar`) → `avatarUrl = null`. */
+    removeAvatar(): Promise<ApiResult<Account>>;
 }

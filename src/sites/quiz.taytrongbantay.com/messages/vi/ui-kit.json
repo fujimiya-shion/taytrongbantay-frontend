@@ -12,6 +12,7 @@
         "feedback": "Phản hồi đúng / sai",
         "states": "Trạng thái",
         "logo": "Logo",
+        "avatars": "Ảnh đại diện (AccountAvatar)",
         "userMenu": "Menu người dùng (đã đăng nhập)",
         "gameLayout": "Layout game",
         "panels": "Khối (Panel)",

@@ -3,6 +3,8 @@ import { createStore } from "zustand/vanilla";
 
 import { ApiErrorCode, ApiException } from "@/lib/http/api-exception";
 import { ApiResult } from "@/lib/http/api-result";
+import { EntityMapper } from "@/lib/mapping/entity.mapper";
+import { Account } from "@/sites/quiz.taytrongbantay.com/entities/account.entity";
 import { MockAccountRepository } from "@/sites/quiz.taytrongbantay.com/repositories/account/mock-account.repository";
 
 import { authStoreCreator } from "./auth.store";
@@ -98,5 +100,31 @@ describe("auth store", () => {
 
         expect(signOut).toHaveBeenCalledTimes(1);
         expect(store.getState()).toMatchObject({ status: "guest", account: null, signingOut: false });
+    });
+
+    it("applyAccountUpdate: áp dụng khi vẫn đăng nhập đúng tài khoản đó", async () => {
+        const { store } = setup();
+        const account = await sampleAccount();
+        store.getState().setAccount(account);
+
+        const updated = EntityMapper.toEntity(Account, { ...EntityMapper.toPlain(account), avatar_url: "https://media.example.com/a.webp" });
+        store.getState().applyAccountUpdate(updated);
+
+        expect(store.getState()).toMatchObject({ status: "authenticated", account: updated });
+    });
+
+    it("applyAccountUpdate: đã đăng xuất hoặc đổi tài khoản trong lúc chờ → bỏ qua", async () => {
+        const { store } = setup();
+        const account = await sampleAccount();
+        store.getState().setAccount(account);
+        await store.getState().signOut();
+
+        store.getState().applyAccountUpdate(account);
+        expect(store.getState()).toMatchObject({ status: "guest", account: null });
+
+        const other = EntityMapper.toEntity(Account, { ...EntityMapper.toPlain(account), id: account.id + 1 });
+        store.getState().setAccount(other);
+        store.getState().applyAccountUpdate(account);
+        expect(store.getState().account).toBe(other);
     });
 });

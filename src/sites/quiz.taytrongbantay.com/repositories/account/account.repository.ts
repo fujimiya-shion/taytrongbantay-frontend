@@ -10,7 +10,7 @@ import { Account } from "@/sites/quiz.taytrongbantay.com/entities/account.entity
 
 import type { IAccountRepository } from "./account.repository.interface";
 
-/** Hồ sơ (`GET/PUT /profile`) và đổi mật khẩu (`PUT /auth/change-password`, backend #106). */
+/** Hồ sơ (`GET/PUT /profile`), đổi mật khẩu (`PUT /auth/change-password`, backend #106), ảnh đại diện (`/me/avatar`, #213). */
 export class AccountRepository extends BaseRepository implements IAccountRepository {
     me(): Promise<ApiResult<Account>> {
         return this.execute(async () => {
@@ -56,6 +56,23 @@ export class AccountRepository extends BaseRepository implements IAccountReposit
                 url: QuizEndpoints.account.changePassword,
                 body: request,
             });
+        });
+    }
+
+    updateAvatar(file: Blob): Promise<ApiResult<Account>> {
+        return this.execute(async () => {
+            const body = new FormData();
+            body.append("avatar", file);
+            // FormData → axios tự đặt `multipart/form-data; boundary=…`; gateway chuyển nguyên body.
+            const response = await this.http.request<unknown, FormData>({ method: "POST", url: QuizEndpoints.account.avatar, body });
+            return EntityMapper.toEntity(Account, unwrapEnvelope(response.data));
+        });
+    }
+
+    removeAvatar(): Promise<ApiResult<Account>> {
+        return this.execute(async () => {
+            const response = await this.http.request({ method: "DELETE", url: QuizEndpoints.account.avatar });
+            return EntityMapper.toEntity(Account, unwrapEnvelope(response.data));
         });
     }
 }
