@@ -28,9 +28,9 @@ export const HOME_BY_ACCOUNT_TYPE: Readonly<Record<AccountType, string>> = {
 
 /**
  * Trang chuyển tới sau đăng nhập: `?next=` nếu là đường dẫn nội bộ an toàn (bắt đầu bằng một `/`, không phải `//`
- * hay `/\` — chống open redirect, không quay lại chính trang đăng nhập), nếu không thì trang mặc định theo loại tài khoản.
+ * hay `/\` — chống open redirect, không quay lại trang chỉ dành cho khách), nếu không thì trang mặc định theo loại tài khoản.
  */
 export function postSignInPath(accountType: AccountType, next: string | null | undefined): string {
-    if (next && /^\/(?![/\\])/.test(next) && !/^\/sign-in(?:[/?#]|$)/.test(next)) return next;
+    if (next && /^\/(?![/\\])/.test(next) && !/^\/(?:sign-in|register)(?:[/?#]|$)/.test(next)) return next;
     return HOME_BY_ACCOUNT_TYPE[accountType];
 }

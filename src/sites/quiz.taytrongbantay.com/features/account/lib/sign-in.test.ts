@@ -31,7 +31,7 @@ describe("postSignInPath", () => {
         expect(postSignInPath(AccountType.Youth, "/profile?tab=1")).toBe("/profile?tab=1");
     });
 
-    it.each(["https://evil.test", "//evil.test", "/\\evil.test", "profile", "/sign-in", "/sign-in?next=/x"])(
+    it.each(["https://evil.test", "//evil.test", "/\\evil.test", "profile", "/sign-in", "/sign-in?next=/x", "/register", "/register?ref=1"])(
         "bỏ qua ?next=%s (open redirect / vòng lặp)",
         (next) => {
             expect(postSignInPath(AccountType.Youth, next)).toBe("/");
