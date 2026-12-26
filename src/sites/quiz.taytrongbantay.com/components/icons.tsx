@@ -38,6 +38,13 @@ export const CrossIcon = (props: IconProps) => (
     </Icon>
 );
 
+export const TargetIcon = (props: IconProps) => (
+    <Icon {...props}>
+        <circle cx="12" cy="12" r="8" />
+        <circle cx="12" cy="12" r="3" />
+    </Icon>
+);
+
 export const MenuIcon = (props: IconProps) => (
     <Icon {...props}>
         <path d="M4 7h16M4 12h16M4 17h16" />
@@ -63,5 +70,12 @@ export const LogoMarkIcon = (props: IconProps) => (
 export const WrenchIcon = (props: IconProps) => (
     <Icon {...props}>
         <path d="M14.7 6.3a4 4 0 0 0 5 5L21 13l-8 8-3-3 8-8-1.3-1.3a4 4 0 0 1-2-2.4zM3 21l4-4" />
+    </Icon>
+);
+
+export const SoundIcon = ({ muted, ...props }: IconProps & { muted: boolean }) => (
+    <Icon {...props}>
+        <path d="M11 5 6 9H3v6h3l5 4V5Z" />
+        {muted ? <path d="m16 9 5 6m0-6-5 6" /> : <path d="M15 9a4 4 0 0 1 0 6m3-9a8 8 0 0 1 0 12" />}
     </Icon>
 );

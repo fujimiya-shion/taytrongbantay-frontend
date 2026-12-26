@@ -1,0 +1,1 @@
+export const previewAnswers: Readonly<Record<string, string>> = { arithmetic: "a", "arithmetic-tf": "false", "arithmetic-ab": "b", "finger-add": "seven", "finger-shapes": "three", "finger-even": "eight" };
