@@ -32,7 +32,7 @@ it.each([
     expect(next.data.questions[0].answers[0]).not.toBe(questions[0].answers[0]);
 });
 
-it("scores only known preview questions and blocks use in production", async () => {
+it("scores only known preview questions", async () => {
     const repository = new MockGamePlayRepository();
     const correct = await repository.submit("arithmetic", "a");
     if (!correct.ok) throw correct.error;
@@ -41,10 +41,14 @@ it("scores only known preview questions and blocks use in production", async () 
     expect(await repository.submit("finger-add", "seven")).toMatchObject({ ok: true, data: { correct: true, score: 1 } });
     expect(await repository.submit("finger-add", "a")).toMatchObject({ ok: false });
     expect(await repository.submit("toString", "a")).toMatchObject({ ok: false });
+});
+
+it("serves mock data independently of the runtime environment", async () => {
     vi.stubEnv("NODE_ENV", "production");
     try {
-        expect(repository.getAssignment()).toMatchObject({ ok: false });
-        expect(await repository.submit("arithmetic", "a")).toMatchObject({ ok: false });
+        const repository = new MockGamePlayRepository();
+        expect(repository.getAssignment()).toMatchObject({ ok: true });
+        expect(await repository.submit("arithmetic", "a")).toMatchObject({ ok: true, data: { correct: true, score: 1 } });
     } finally {
         vi.unstubAllEnvs();
     }
