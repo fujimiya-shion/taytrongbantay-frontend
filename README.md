@@ -117,6 +117,69 @@ Không đặt `DEV_SITE` thì host lạ rơi về `taytrongbantay.com`. **Produc
 
 Mẹo cho trang 404 của site chính: thêm `?sky=dawn|day|golden|night` để xem từng kiểu bầu trời, `?still` để tắt chuyển động.
 
+## Quiz camera: luồng xử lý frame Face và Hand
+
+Chạy `npm run dev`, mở [màn thử game](http://quiz.localhost:3000/_ui/game) và chọn **Nghiêng đầu**, **Vị trí ngón trỏ** hoặc **Đếm ngón tay**. Màn thử dùng dữ liệu mẫu và chỉ có trong development. Máy có camera vào bước cấp quyền và căn chỉnh. Máy được xác định không có camera chơi bằng phím, chuột hoặc cảm ứng.
+
+```mermaid
+sequenceDiagram
+    participant Video as Webcam / video
+    participant Frames as Hook và vòng frame
+    participant Model as MediaPipe
+    participant Game as GameStagePreview
+    participant Hold as Hold-to-select
+    participant Store as Preview store
+
+    Game->>Video: Bật camera và xin quyền
+    Video-->>Game: Gắn stream vào video, trạng thái active
+    Game->>Frames: Khởi động với kind face hoặc hand
+    Frames->>Model: Tải WASM và model, tạo detector VIDEO
+
+    loop Mỗi tick requestAnimationFrame khi tab đang hiển thị
+        Frames->>Video: Đọc readyState và currentTime
+        alt Video chưa sẵn sàng hoặc frame trùng
+            Note over Frames,Model: Bỏ qua tick này
+        else Có frame mới
+            Frames->>Model: detectForVideo(video, timestampMs)
+            alt Face Landmarker
+                Model-->>Frames: faceLandmarks → landmarkGroups
+                Frames-->>Game: onSample: frame mặt
+                Game->>Game: Tính góc đường nối hai mắt, so với góc trung tính
+            else Hand Landmarker
+                Model-->>Frames: landmarks và worldLandmarks
+                Frames-->>Game: onSample: điểm khớp tay trong ảnh và không gian 3D
+                alt Vị trí ngón trỏ
+                    Game->>Game: Lấy điểm 8, áp dụng chiều đã căn chỉnh, xác định trái/phải
+                else Đếm ngón tay
+                    Game->>Game: Đếm ngón từ điểm 3D, ổn định số đếm, ánh xạ 1–4 sang A–D
+                end
+            end
+            opt Đã qua tư thế trung tính và câu hỏi đang mở
+                Game->>Hold: Cập nhật ID đáp án ứng viên theo timestampMs
+                Hold-->>Game: Tiến trình giữ hoặc ID đã chốt
+                opt Giữ đủ một giây
+                    Game->>Store: select với source gesture và answerId
+                    Store-->>Game: Phản hồi từ repository mẫu và điểm
+                end
+            end
+        end
+    end
+```
+
+| Khi cần kiểm tra | Đọc ở đâu |
+| --- | --- |
+| Trùng frame, FPS hoặc tab ẩn | [use-gesture-detection.ts](src/sites/quiz.taytrongbantay.com/features/game/hooks/use-gesture-detection.ts) lên lịch và dọn detector. [detection-loop.ts](src/sites/quiz.taytrongbantay.com/features/game/lib/detection-loop.ts) lọc frame và đo lượt nhận diện mỗi giây. |
+| Dữ liệu từ từng model | [gesture-detector.ts](src/sites/quiz.taytrongbantay.com/features/game/lib/gesture-detector.ts) chuẩn hóa kết quả thành `DetectionSample`. Với Hand, `worldLandmarkGroups` là dữ liệu 3D dùng cho đếm ngón. |
+| Nghiêng đầu hoặc chỉ bị sai hướng | [head-tilt.ts](src/sites/quiz.taytrongbantay.com/features/game/lib/head-tilt.ts) lấy góc theo hai mắt. [camera-orientation.ts](src/sites/quiz.taytrongbantay.com/features/game/lib/camera-orientation.ts) dùng cùng chiều cho điểm ngón trỏ trên preview và hướng chọn đáp án. |
+| Đếm sai hoặc chốt nhầm đáp án | [finger-count.ts](src/sites/quiz.taytrongbantay.com/features/game/lib/finger-count.ts) đếm cả ngón cái, ổn định số đếm và dùng điểm ảnh khi thiếu điểm 3D. [hold-to-select.ts](src/sites/quiz.taytrongbantay.com/features/game/lib/hold-to-select.ts) giữ ứng viên. [game-stage-preview.tsx](src/sites/quiz.taytrongbantay.com/features/game/components/game-stage-preview.tsx) đổi vị trí đang hiển thị thành ID đáp án. |
+| Mất quyền hoặc rút camera | [camera-session.ts](src/sites/quiz.taytrongbantay.com/features/game/lib/camera-session.ts) nhận sự kiện `ended` và loại callback cũ. [camera-viewfinder.tsx](src/sites/quiz.taytrongbantay.com/features/game/components/camera-viewfinder.tsx) dùng `react-webcam` để quản lý stream. |
+
+- `video.currentTime` dùng để nhận biết frame trùng. Timestamp mili giây từ `requestAnimationFrame` dùng cho MediaPipe và bộ giữ cử chỉ.
+- Khi tab ẩn, vòng lấy frame tạm dừng và tiến trình giữ được đặt lại. Khi tắt camera hoặc rời màn, detector được đóng và stream được dọn.
+- Frame và điểm nhận diện được xử lý trên thiết bị. Trình duyệt tải WASM và model qua mạng. Store nhận lựa chọn dưới dạng `answerId`, không nhận frame.
+
+Chạy test liên quan bằng `npm test -- game-stage-preview.test.tsx camera-session.test.ts head-tilt.test.ts camera-orientation.test.ts finger-count.test.ts hold-to-select.test.ts`. Xem thêm [kiến trúc game camera](docs/quiz-camera-games-architecture.md) và [sơ đồ tương tác](docs/quiz-mediapipe-sequence.html).
+
 ## Chạy bằng Docker Compose
 
 Không muốn cài Node trên máy thì dùng Docker. `docker-compose.yaml` dựng **một** container chạy `next dev`:
