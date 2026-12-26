@@ -4,11 +4,11 @@ import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
 import { useStore } from "zustand";
 
-import { createPointerCalibration, getPointerDirection, toCameraDisplayX, type PointerCalibrationStep } from "../lib/camera-orientation";
+import { getPointerDirection, toCameraDisplayX } from "../lib/camera-orientation";
 import { useGameCamera } from "../hooks/use-game-camera";
 import { useGestureDetection } from "../hooks/use-gesture-detection";
 import { createCalibration, MAX_SAMPLE_GAP_MS } from "../lib/detection-loop";
-import type { GamePreviewMode } from "../../../repositories/game-preview/game-preview.repository.interface";
+import type { GamePlayMode } from "../../../repositories/game-play/game-play.repository.interface";
 import { countExtendedFingers, createFingerCountStabilizer } from "../lib/finger-count";
 import { getHeadRoll, getHeadTilt } from "../lib/head-tilt";
 import { createHoldToSelect } from "../lib/hold-to-select";
@@ -29,7 +29,7 @@ const ROUND_HINTS = {
 export function GameStagePreview() {
     const t = useTranslations("quiz.game.preview");
     const camera = useGameCamera();
-    const [mode, setMode] = useState<GamePreviewMode>("face");
+    const [mode, setMode] = useState<GamePlayMode>("face");
     const kind = mode === "face" ? "face" : "hand";
     const fingerCount = mode === "fingerCount";
     const [tipsOpen, setTipsOpen] = useState(false);
@@ -38,10 +38,7 @@ export function GameStagePreview() {
     const [tooManyFingers, setTooManyFingers] = useState(false);
     const [ready, setReady] = useState(false);
     const [tracking, setTracking] = useState(false);
-    const [pointerStep, setPointerStep] = useState<PointerCalibrationStep>("center");
-    const [mirrored, setMirrored] = useState(true);
     const [pointer, setPointer] = useState<{ x: number; y: number; aspect: number } | null>(null);
-    const pointerCalibration = useRef(createPointerCalibration());
     const [failed, setFailed] = useState(false);
     const [fps, setFps] = useState<number | null>(null);
     const [progress, setProgress] = useState(0);
@@ -95,9 +92,6 @@ export function GameStagePreview() {
 
     function resetInput() {
         calibrated.current = false;
-        pointerCalibration.current = createPointerCalibration();
-        setPointerStep("center");
-        setMirrored(true);
         setPointer(null);
         calibration.current = createCalibration();
         resetRoundInput();
@@ -139,14 +133,7 @@ export function GameStagePreview() {
         kind,
         videoRef: camera.videoRef,
         onReset() {
-            if (kind === "hand" && !fingerCount && pointerStep === "ready") {
-                resetRoundInput();
-                setTracking(false);
-                setPointer(null);
-                setFps(null);
-            } else {
-                resetInput();
-            }
+            resetInput();
         },
         onFailure() {
             setFailed(true);
@@ -187,24 +174,22 @@ export function GameStagePreview() {
                 const finger = points?.[8];
                 const visible = finger && aspect > 0 && Number.isFinite(finger.x) && Number.isFinite(finger.y)
                     && finger.x >= 0 && finger.x <= 1 && finger.y >= 0 && finger.y <= 1;
-                const orientation = pointerCalibration.current.sample(visible ? finger.x : undefined, timestampMs);
-                setPointerStep(orientation.step);
-                setMirrored(orientation.mirrored);
                 if (!visible) {
                     loseTracking(timestampMs);
                     return;
                 }
                 setTracking(true);
-                const x = toCameraDisplayX(finger.x, orientation.mirrored);
+                const x = toCameraDisplayX(finger.x);
                 const y = finger.y;
                 setPointer((previous) => previous?.aspect === aspect && Math.abs(previous.x - x) < .005
                     && Math.abs(previous.y - y) < .005 ? previous : { x, y, aspect });
-                if (orientation.step === "ready") {
+                if (!calibrated.current) {
+                    if (!calibration.current(Math.abs(x - .5) < .12, timestampMs)) return;
                     calibrated.current = true;
                     setReady(true);
-                    const direction = getPointerDirection(finger.x, orientation.mirrored);
-                    trackCandidate(direction === null ? null : direction === "left" ? 0 : 1, timestampMs);
                 }
+                const direction = getPointerDirection(x);
+                trackCandidate(direction === null ? null : direction === "left" ? 0 : 1, timestampMs);
                 return;
             }
 
@@ -374,7 +359,7 @@ export function GameStagePreview() {
                             <CameraSetup status={camera.status} requestId={camera.requestId} onUserMedia={camera.receive} onUserMediaError={camera.fail}
                                 failed={failed} ready={ready} tracking={tracking} fps={fps}
                                 progress={phase === "answering" && !tipsOpen ? progress : 0} mode={mode}
-                                pointerStep={pointerStep} mirrored={mirrored} pointer={pointer}
+                                pointer={pointer}
                                 compact={Boolean(question)} videoRef={camera.videoRef}
                             />
                         )}

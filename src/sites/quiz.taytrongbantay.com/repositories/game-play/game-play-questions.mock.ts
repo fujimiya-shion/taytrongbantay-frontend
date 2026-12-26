@@ -1,10 +1,8 @@
-import type { PlayAssignment } from "./game-preview.repository.interface";
-
-export const previewAssignment: PlayAssignment = {
-    timeMs: 15000,
+export const previewAssignment = {
+    time_ms: 15000,
     lives: 2,
-    shuffleQuestions: true,
-    shuffleAnswers: true,
+    shuffle_questions: true,
+    shuffle_answers: true,
     questions: [
         { id: "arithmetic", prompt: "2 + 2 bằng bao nhiêu?", answers: [{ id: "a", label: "4" }, { id: "b", label: "5" }] },
         { id: "arithmetic-tf", prompt: "3 + 2 = 6", answers: [{ id: "true", label: "Đúng" }, { id: "false", label: "Sai" }] },
@@ -12,7 +10,7 @@ export const previewAssignment: PlayAssignment = {
     ],
 };
 
-export const fingerCountAssignment: PlayAssignment = {
+export const fingerCountAssignment = {
     ...previewAssignment,
     questions: [
         { id: "finger-add", prompt: "3 + 4 bằng bao nhiêu?", answers: [

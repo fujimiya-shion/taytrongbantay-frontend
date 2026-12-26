@@ -1,6 +1,18 @@
 import { createStore } from "zustand/vanilla";
 
-import type { PlayAssignment, PlayQuestion } from "../../../repositories/game-preview/game-preview.repository.interface";
+interface PlayQuestion {
+    id: string;
+    prompt: string;
+    answers: readonly { id: string; label: string }[];
+}
+
+interface PlayAssignment {
+    questions: readonly PlayQuestion[];
+    timeMs: number;
+    lives: number;
+    shuffleQuestions: boolean;
+    shuffleAnswers: boolean;
+}
 
 export interface AnswerSelection {
     answerId: string;

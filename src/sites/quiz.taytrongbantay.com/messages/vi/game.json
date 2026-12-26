@@ -92,12 +92,10 @@
         "faceLeft": "Nghiêng trái · Đáp án bên trái",
         "faceRight": "Nghiêng phải · Đáp án bên phải",
         "handHowTo": "Cách chơi Vị trí ngón trỏ",
-        "handInstructions": "Căn ngón trỏ ở giữa, rồi đưa sang bên trái của bạn để đồng bộ hướng camera. Khi câu hỏi mở, đưa chấm theo dõi sang phía đáp án và giữ 1 giây.",
+        "handInstructions": "Giữ ngón trỏ ở giữa khung camera để căn chỉnh. Khi câu hỏi mở, đưa chấm theo dõi sang phía đáp án và giữ 1 giây.",
         "handLeft": "Đưa ngón sang trái · Đáp án bên trái",
         "handRight": "Đưa ngón sang phải · Đáp án bên phải",
         "prepareCamera": "Đang chuẩn bị camera…",
-        "soundControl": "Âm thanh",
-        "handCalibrateLeft": "Đưa ngón trỏ sang bên trái của bạn và giữ một lát để đồng bộ hướng camera.",
-        "handCalibrateReturn": "Đã đồng bộ hướng. Đưa ngón trỏ về giữa khung để sẵn sàng."
+        "soundControl": "Âm thanh"
     }
 }

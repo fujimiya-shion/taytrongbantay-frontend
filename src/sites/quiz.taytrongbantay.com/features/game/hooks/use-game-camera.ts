@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { createCameraSession, type CameraStatus } from "../lib/camera-session";
 
 async function detectVideoInput(devices?: MediaDevices): Promise<boolean | null> {
-    if (!devices?.enumerateDevices) return null;
+    if (typeof devices?.enumerateDevices !== "function" || typeof devices.getUserMedia !== "function") return false;
     const inputs = await devices.enumerateDevices().catch(() => null);
     if (!inputs) return null;
     if (inputs.some(({ kind }) => kind === "videoinput")) return true;

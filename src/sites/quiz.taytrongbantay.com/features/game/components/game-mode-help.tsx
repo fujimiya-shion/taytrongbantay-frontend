@@ -1,7 +1,7 @@
 import { Modal } from "antd";
 import { useTranslations } from "next-intl";
 
-import type { GamePreviewMode } from "../../../repositories/game-preview/game-preview.repository.interface";
+import type { GamePlayMode } from "../../../repositories/game-play/game-play.repository.interface";
 
 const SLOTS = ["slotA", "slotB", "slotC", "slotD"] as const;
 const HELP = {
@@ -10,7 +10,7 @@ const HELP = {
     fingerCount: { title: "fingerCountHowTo", instructions: "fingerCountInstructions" },
 } as const;
 
-export function GameModeGuide({ mode, expanded = false }: { mode: GamePreviewMode; expanded?: boolean }) {
+export function GameModeGuide({ mode, expanded = false }: { mode: GamePlayMode; expanded?: boolean }) {
     const t = useTranslations("quiz.game.preview");
     const help = HELP[mode];
     return (
@@ -45,7 +45,7 @@ export function GameModeGuide({ mode, expanded = false }: { mode: GamePreviewMod
 }
 
 interface GameModeHelpProps {
-    mode: GamePreviewMode;
+    mode: GamePlayMode;
     open: boolean;
     timed: boolean;
     onOpen(): void;

@@ -2,6 +2,7 @@ import { useTranslations } from "next-intl";
 import { useCallback, type RefObject } from "react";
 import Webcam from "react-webcam";
 
+import { CAMERA_MIRRORED } from "../lib/camera-orientation";
 import { CAMERA_VIDEO_CONSTRAINTS, type CameraStatus } from "../lib/camera-session";
 import styles from "./camera-viewfinder.module.css";
 
@@ -16,11 +17,10 @@ export interface CameraViewfinderProps {
     tracking: boolean;
     progress: number;
     fps: number | null;
-    mirrored: boolean;
     pointer: { x: number; y: number; aspect: number } | null;
 }
 
-export function CameraViewfinder({ status, requestId, onUserMedia, onUserMediaError, videoRef, compact, ready, tracking, progress, fps, mirrored, pointer }: CameraViewfinderProps) {
+export function CameraViewfinder({ status, requestId, onUserMedia, onUserMediaError, videoRef, compact, ready, tracking, progress, fps, pointer }: CameraViewfinderProps) {
     const t = useTranslations("quiz.game.preview");
     const attachVideo = useCallback((webcam: Webcam | null) => {
         videoRef.current = webcam?.video ?? null;
@@ -39,7 +39,7 @@ export function CameraViewfinder({ status, requestId, onUserMedia, onUserMediaEr
             <div className="relative aspect-video overflow-hidden bg-secondary [container-type:size]">
                 {(active || requesting) && (
                     <Webcam key={requestId} ref={attachVideo} aria-label={t("cameraPreview")}
-                        mirrored={mirrored} audio={false} videoConstraints={CAMERA_VIDEO_CONSTRAINTS}
+                        mirrored={CAMERA_MIRRORED} audio={false} videoConstraints={CAMERA_VIDEO_CONSTRAINTS}
                         className="absolute inset-0 h-full w-full object-contain"
                         onUserMedia={(stream) => onUserMedia(requestId, stream)}
                         onUserMediaError={(error) => onUserMediaError(requestId, error)}

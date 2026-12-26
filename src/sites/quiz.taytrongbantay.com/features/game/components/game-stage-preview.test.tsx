@@ -19,6 +19,11 @@ vi.mock("../hooks/use-gesture-detection", () => ({ useGestureDetection: vi.fn() 
 beforeEach(() => { vi.spyOn(Math, "random").mockReturnValue(.999); });
 afterEach(() => { vi.restoreAllMocks(); });
 
+function mockCameraWithInconclusiveEnumeration(request: () => Promise<unknown>) {
+    const enumerateDevices = vi.fn().mockRejectedValue(new DOMException("Enumeration failed", "NotReadableError"));
+    Object.defineProperty(navigator, "mediaDevices", { configurable: true, value: { getUserMedia: request, enumerateDevices } });
+}
+
 function mockVideoStream() {
     const track = Object.assign(new EventTarget(), { stop: vi.fn() });
     const stream = {
@@ -32,7 +37,7 @@ function mockVideoStream() {
 
 it("keeps camera required when permission is denied and supports a fresh permission request", async () => {
     const request = vi.fn().mockRejectedValue(new DOMException("Denied", "NotAllowedError"));
-    Object.defineProperty(navigator, "mediaDevices", { configurable: true, value: { getUserMedia: request } });
+    mockCameraWithInconclusiveEnumeration(request);
     try {
         render(<NextIntlClientProvider locale="vi" messages={{ quiz: messages }}><GameStagePreview /></NextIntlClientProvider>);
         expect(request).not.toHaveBeenCalled();
@@ -55,7 +60,7 @@ it("keeps camera required when permission is denied and supports a fresh permiss
 it("submits the on-screen left answer only after a stable one-second tilt", async () => {
     const { stream, track } = mockVideoStream();
     const request = vi.fn().mockResolvedValue(stream);
-    Object.defineProperty(navigator, "mediaDevices", { configurable: true, value: { getUserMedia: request } });
+    mockCameraWithInconclusiveEnumeration(request);
     vi.useFakeTimers();
     try {
         render(<NextIntlClientProvider locale="vi" messages={{ quiz: messages }}><GameStagePreview /></NextIntlClientProvider>);
@@ -120,7 +125,7 @@ it("submits the on-screen left answer only after a stable one-second tilt", asyn
 it("shows Finger Count instructions and selects C only after a fist and one-second hold", async () => {
     const { stream } = mockVideoStream();
     const request = vi.fn().mockResolvedValue(stream);
-    Object.defineProperty(navigator, "mediaDevices", { configurable: true, value: { getUserMedia: request } });
+    mockCameraWithInconclusiveEnumeration(request);
     vi.useFakeTimers();
     try {
         render(<NextIntlClientProvider locale="vi" messages={{ quiz: messages }}><GameStagePreview /></NextIntlClientProvider>);
@@ -209,10 +214,10 @@ it("shows Finger Count instructions and selects C only after a fist and one-seco
     }
 });
 
-it.each([.24, .76])("calibrates the index pointer and chooses the left answer for source x=%s", async (sourceLeft) => {
+it.each([[.76, "4"], [.24, "5"]])("selects the answer on the mirrored preview side for source x=%s", async (sourceX, answer) => {
     const { stream } = mockVideoStream();
     const request = vi.fn().mockResolvedValue(stream);
-    Object.defineProperty(navigator, "mediaDevices", { configurable: true, value: { getUserMedia: request } });
+    mockCameraWithInconclusiveEnumeration(request);
     vi.useFakeTimers();
     try {
         render(<NextIntlClientProvider locale="vi" messages={{ quiz: messages }}><GameStagePreview /></NextIntlClientProvider>);
@@ -234,21 +239,19 @@ it.each([.24, .76])("calibrates the index pointer and chooses the left answer fo
         }
 
         runFrames(.5, [0, 100, 200, 350]);
-        expect(screen.getByText(/Đưa ngón trỏ sang bên trái của bạn/)).toBeTruthy();
-        runFrames(sourceLeft, [400, 500, 600, 750]);
-        expect(screen.getByText(/Đã đồng bộ hướng/)).toBeTruthy();
-        expect(video.style.transform).toBe(sourceLeft > .5 ? "scaleX(-1)" : "");
-        runFrames(.5, [800, 900, 1000, 1150]);
+        expect(screen.getByRole("button", { name: "Bắt đầu" })).toHaveProperty("disabled", false);
+        expect(video.style.transform).toBe("scaleX(-1)");
         fireEvent.click(screen.getByRole("button", { name: "Bắt đầu" }));
         act(() => { vi.advanceTimersByTime(2100); });
         expect(screen.getByText(/Đưa ngón trỏ về giữa để sẵn sàng/)).toBeTruthy();
         runFrames(.5, [3300]);
         expect(screen.getByText(/Đưa ngón trỏ về phía đáp án/)).toBeTruthy();
-        runFrames(sourceLeft, [3400, 3600, 3800, 4000, 4200]);
+        runFrames(sourceX, [3400, 3600, 3800, 4000, 4200]);
         expect(screen.getByText(/Đang nhận vị trí ngón trỏ/)).toBeTruthy();
-        runFrames(sourceLeft, [4400]);
+        runFrames(sourceX, [4400]);
         await act(async () => { await vi.dynamicImportSettled(); });
-        expect(screen.getByText("Bạn chọn: 4")).toBeTruthy();
+        expect(video.style.transform).toBe("scaleX(-1)");
+        expect(screen.getByText(`Bạn chọn: ${answer}`)).toBeTruthy();
     } finally {
         cleanup();
         vi.useRealTimers();
@@ -260,7 +263,7 @@ it("stops a webcam stream granted after leaving camera setup", async () => {
     const { track, stream } = mockVideoStream();
     let grant!: (value: typeof stream) => void;
     const request = vi.fn(() => new Promise<typeof stream>((resolve) => { grant = resolve; }));
-    Object.defineProperty(navigator, "mediaDevices", { configurable: true, value: { getUserMedia: request } });
+    mockCameraWithInconclusiveEnumeration(request);
     try {
         render(<NextIntlClientProvider locale="vi" messages={{ quiz: messages }}><GameStagePreview /></NextIntlClientProvider>);
         fireEvent.click(screen.getByRole("button", { name: "Bật camera" }));
@@ -276,10 +279,17 @@ it("stops a webcam stream granted after leaving camera setup", async () => {
     }
 });
 
-it("allows keyboard and touch when the browser detects no camera", async () => {
+it.each([
+    ["mediaDevices is unavailable", () => undefined],
+    ["enumerateDevices is unavailable", (request: ReturnType<typeof vi.fn>) => ({ getUserMedia: request })],
+    ["getUserMedia is unavailable", () => ({ enumerateDevices: vi.fn().mockResolvedValue([{ kind: "videoinput" }]) })],
+    ["the browser detects no camera", (request: ReturnType<typeof vi.fn>) => ({
+        getUserMedia: request,
+        enumerateDevices: vi.fn().mockResolvedValue([{ kind: "audioinput" }]),
+    })],
+] as const)("allows direct input when %s", async (_case, mockMediaDevices) => {
     const request = vi.fn();
-    const enumerateDevices = vi.fn().mockResolvedValue([{ kind: "audioinput" }]);
-    Object.defineProperty(navigator, "mediaDevices", { configurable: true, value: { getUserMedia: request, enumerateDevices } });
+    Object.defineProperty(navigator, "mediaDevices", { configurable: true, value: mockMediaDevices(request) });
     vi.useFakeTimers();
     try {
         render(<NextIntlClientProvider locale="vi" messages={{ quiz: messages }}><GameStagePreview /></NextIntlClientProvider>);
@@ -301,7 +311,7 @@ it("allows keyboard and touch when the browser detects no camera", async () => {
 
 it("offers direct play after a camera request confirms no device exists", async () => {
     const request = vi.fn().mockRejectedValue(new DOMException("No device", "NotFoundError"));
-    Object.defineProperty(navigator, "mediaDevices", { configurable: true, value: { getUserMedia: request } });
+    mockCameraWithInconclusiveEnumeration(request);
     try {
         render(<NextIntlClientProvider locale="vi" messages={{ quiz: messages }}><GameStagePreview /></NextIntlClientProvider>);
         fireEvent.click(screen.getByRole("button", { name: "Bật camera" }));
