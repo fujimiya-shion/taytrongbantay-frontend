@@ -1,0 +1,15 @@
+.scanLine {
+    top: 13%;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .scanLine {
+        animation: sweep 2.6s ease-in-out infinite alternate;
+    }
+}
+
+@keyframes sweep {
+    to {
+        top: 84%;
+    }
+}
