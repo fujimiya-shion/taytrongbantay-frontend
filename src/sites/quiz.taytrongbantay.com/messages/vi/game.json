@@ -5,6 +5,18 @@
             "title": "Layout game (dev)"
         },
         "title": "Khu vực camera và khung game",
-        "description": "Layout toàn màn hình dành cho game (#21, #24)."
+        "description": "Layout toàn màn hình dành cho game (#21, #24).",
+        "cameraSetupTitle": "Thiết lập camera",
+        "privacy": "Camera dùng để nhận diện cử chỉ. Hình ảnh chỉ được xử lý trên máy bạn.",
+        "enableCamera": "Bật camera",
+        "backToPreparation": "Quay lại",
+        "retryCamera": "Thử lại camera",
+        "retryCameraPermission": "Xin lại quyền camera",
+        "cameraPermissionDenied": "Chưa có quyền camera. Nếu trình duyệt đã chặn, hãy cho phép camera trong cài đặt của trang rồi thử lại.",
+        "cameraNotDetected": "Chưa tìm thấy camera. Hãy kiểm tra kết nối rồi thử lại.",
+        "cameraPreview": "Hình xem trước từ camera",
+        "cameraActive": "Camera đang bật",
+        "viewfinderRequesting": "Đang chờ quyền camera",
+        "unavailable": "Camera đã ngắt hoặc chưa sẵn sàng. Hãy kết nối lại camera rồi bấm Thử lại camera."
     }
 }
