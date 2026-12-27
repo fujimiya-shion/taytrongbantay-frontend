@@ -4,6 +4,7 @@ import { NextIntlClientProvider } from "next-intl";
 import { afterEach, expect, it, vi } from "vitest";
 
 import messages from "../../../messages/vi";
+import { useCameraStore } from "../stores/camera.store";
 import { GameStagePreview } from "./game-stage-preview";
 
 function preview(getUserMedia: () => Promise<unknown>) {
@@ -90,4 +91,11 @@ it("stops the active stream when leaving the preview route", async () => {
     unmount();
 
     expect(track.stop).toHaveBeenCalledOnce();
+    expect(useCameraStore.getState()).toMatchObject({ status: "idle", requestId: 0, hasVideoInput: null });
+
+    const nextRequest = vi.fn();
+    preview(nextRequest);
+    await act(async () => {});
+    expect(screen.getByRole("button", { name: "Bật camera" })).toBeTruthy();
+    expect(nextRequest).not.toHaveBeenCalled();
 });

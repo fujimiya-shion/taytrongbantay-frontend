@@ -1,6 +1,7 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 
-import { createCameraSession, type CameraStatus } from "../lib/camera-session";
+import { createCameraSession } from "../lib/camera-session";
+import { useCameraStore } from "../stores/camera.store";
 
 async function detectVideoInput(devices?: MediaDevices): Promise<boolean | null> {
     if (typeof devices?.enumerateDevices !== "function" || typeof devices.getUserMedia !== "function") return false;
@@ -14,22 +15,18 @@ async function detectVideoInput(devices?: MediaDevices): Promise<boolean | null>
 
 export function useGameCamera() {
     const videoRef = useRef<HTMLVideoElement>(null);
-    const [hasVideoInput, setHasVideoInput] = useState<boolean | null>(null);
     const session = useRef<ReturnType<typeof createCameraSession> | null>(null);
-    const [{ status, requestId }, setCamera] = useState<{ status: CameraStatus; requestId: number }>({ status: "idle", requestId: 0 });
+    const { hasVideoInput, status, requestId, updateSession, updateVideoInput, reset } = useCameraStore();
 
     useEffect(() => {
-        const controller = createCameraSession((next, id) => {
-            setCamera({ status: next, requestId: id });
-            if (next === "active" || next === "permissionDenied") setHasVideoInput(true);
-            if (next === "notFound") setHasVideoInput((current) => current === true);
-        });
+        const controller = createCameraSession(updateSession);
         session.current = controller;
         return () => {
             session.current = null;
             controller.dispose();
+            reset();
         };
-    }, []);
+    }, [reset, updateSession]);
 
     useEffect(() => {
         const devices = navigator.mediaDevices;
@@ -37,7 +34,7 @@ export function useGameCamera() {
         async function checkVideoInput() {
             const latest = ++revision;
             const detected = await detectVideoInput(devices);
-            if (revision === latest) setHasVideoInput((current) => current === true ? true : detected ?? current);
+            if (revision === latest) updateVideoInput(detected);
         }
 
         void checkVideoInput();
@@ -46,7 +43,7 @@ export function useGameCamera() {
             revision++;
             devices?.removeEventListener?.("devicechange", checkVideoInput);
         };
-    }, []);
+    }, [updateVideoInput]);
 
     return {
         videoRef,
