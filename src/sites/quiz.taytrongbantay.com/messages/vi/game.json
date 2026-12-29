@@ -17,6 +17,17 @@
         "cameraPreview": "Hình xem trước từ camera",
         "cameraActive": "Camera đang bật",
         "viewfinderRequesting": "Đang chờ quyền camera",
-        "unavailable": "Camera đã ngắt hoặc chưa sẵn sàng. Hãy kết nối lại camera rồi bấm Thử lại camera."
+        "unavailable": "Camera đã ngắt hoặc chưa sẵn sàng. Hãy kết nối lại camera rồi bấm Thử lại camera.",
+        "selectGame": "Chọn game",
+        "headTiltGame": "Nghiêng đầu",
+        "fingerCountGame": "Đếm ngón tay",
+        "recognitionLoading": "Đang tải bộ nhận diện…",
+        "recognitionFailed": "Không tải hoặc chạy được bộ nhận diện.",
+        "retryRecognition": "Thử lại nhận diện",
+        "recognitionVisible": "Đã nhận diện",
+        "showFace": "Đưa mặt vào khung camera.",
+        "showHand": "Đưa tay vào khung camera.",
+        "modelLoadTime": "Tải và khởi tạo: {ms, number} ms",
+        "recognitionFps": "{fps, number} FPS nhận diện"
     }
 }

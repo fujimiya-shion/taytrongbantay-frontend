@@ -4,8 +4,16 @@ import { NextIntlClientProvider } from "next-intl";
 import { afterEach, expect, it, vi } from "vitest";
 
 import messages from "../../../messages/vi";
+import { createGestureDetector } from "../lib/gesture-detector";
 import { useCameraStore } from "../stores/camera.store";
 import { GameStagePreview } from "./game-stage-preview";
+
+vi.mock("../lib/gesture-detector", () => ({
+    createGestureDetector: vi.fn(async () => ({
+        detect: vi.fn(),
+        close: vi.fn(),
+    })),
+}));
 
 function preview(getUserMedia: () => Promise<unknown>) {
     Object.defineProperty(navigator, "mediaDevices", {
@@ -30,6 +38,25 @@ function videoStream() {
 afterEach(() => {
     cleanup();
     Reflect.deleteProperty(navigator, "mediaDevices");
+    vi.clearAllMocks();
+});
+
+it.each([
+    ["headTilt", "face"],
+    ["fingerCount", "hand"],
+] as const)("loads only the detector for %s after permission is granted", async (game, kind) => {
+    const { stream } = videoStream();
+    let grant!: (value: typeof stream) => void;
+    preview(vi.fn(() => new Promise<typeof stream>((resolve) => { grant = resolve; })));
+    await act(async () => {});
+    fireEvent.change(screen.getByRole("combobox", { name: "Chọn game" }), { target: { value: game } });
+    expect(createGestureDetector).not.toHaveBeenCalled();
+
+    fireEvent.click(screen.getByRole("button", { name: "Bật camera" }));
+    expect(createGestureDetector).not.toHaveBeenCalled();
+    await act(async () => { grant(stream); });
+
+    expect(createGestureDetector).toHaveBeenCalledExactlyOnceWith(kind);
 });
 
 it("explains camera use before requesting permission and lets the user retry after denial", async () => {
