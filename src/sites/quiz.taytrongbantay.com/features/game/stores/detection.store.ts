@@ -1,4 +1,4 @@
-import { create } from "zustand";
+import { create, type StateCreator } from "zustand";
 
 interface DetectionState {
     status: "loading" | "ready" | "failed";
@@ -18,7 +18,7 @@ interface DetectionStore extends DetectionState {
 
 const initialState: DetectionState = { status: "loading", loadMs: null, fps: null, visible: false };
 
-export const useDetectionStore = create<DetectionStore>()((set) => ({
+export const detectionStoreCreator: StateCreator<DetectionStore> = (set) => ({
     ...initialState,
     setReady: (loadMs) => set({ status: "ready", loadMs }),
     setFailed: () => set({ status: "failed", fps: null, visible: false }),
@@ -26,4 +26,6 @@ export const useDetectionStore = create<DetectionStore>()((set) => ({
     setFps: (fps) => set({ fps }),
     clearTracking: () => set({ fps: null, visible: false }),
     reset: () => set(initialState),
-}));
+});
+
+export const useDetectionStore = create<DetectionStore>()(detectionStoreCreator);
