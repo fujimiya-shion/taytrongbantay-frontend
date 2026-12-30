@@ -1,7 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 import { FeedbackBadge } from "@/sites/quiz.taytrongbantay.com/components/feedback-badge";
 import { Panel } from "@/sites/quiz.taytrongbantay.com/components/panel";
@@ -10,7 +10,6 @@ import { SelectField } from "@/sites/quiz.taytrongbantay.com/components/select-f
 import { useGameCamera } from "../hooks/use-game-camera";
 import { useGestureDetection } from "../hooks/use-gesture-detection";
 import { getPointerDirection, toCameraDisplayX } from "../lib/camera-orientation";
-import { MAX_SAMPLE_GAP_MS } from "../lib/detection-loop";
 import {
     ANSWER_IDS,
     ANSWER_LABELS,
@@ -20,11 +19,9 @@ import {
     PreviewGame,
     canUseDirectInput,
     canUseGestureInput,
-    type AnswerId,
-    type AnswerSelection,
 } from "../lib/game-play";
 import type { DetectionSample } from "../lib/gesture-detector";
-import { createHoldToSelect } from "../lib/hold-to-select";
+import { useAnswerSelectionStore } from "../stores/answer-selection.store";
 import { useDetectionStore } from "../stores/detection.store";
 import { CameraViewfinder } from "./camera-viewfinder";
 
@@ -37,45 +34,22 @@ export function GameStagePreview() {
     const [game, setGame] = useState<PreviewGame>(PreviewGame.HeadTilt);
     const kind = PREVIEW_GAME_DETECTOR[game];
     const { status: detectionStatus, loadMs, fps, visible } = useDetectionStore();
-    const [hold] = useState(() => createHoldToSelect<AnswerId>({ holdMs: HOLD_MS, maxGapMs: MAX_SAMPLE_GAP_MS }));
-    const [progress, setProgress] = useState(0);
-    const [selection, setSelection] = useState<AnswerSelection<AnswerId> | null>(null);
-    const seenNeutral = useRef(false);
+    const { progress, selection, trackCandidate, selectAnswer, resetGesture, reset: resetSelection } = useAnswerSelectionStore();
     const directInput = canUseDirectInput(hasVideoInput, status);
     const gestureInput = canUseGestureInput(game, status, detectionStatus);
 
-    function resetGesture() {
-        hold.reset();
-        seenNeutral.current = false;
-        setProgress(0);
-    }
-
-    function resetSelection() {
-        resetGesture();
-        setSelection(null);
-    }
-
-    function selectAnswer(answer: AnswerSelection<AnswerId>) {
-        setSelection((current) => current ?? answer);
-    }
-
-    function trackCandidate({ landmarkGroups, timestampMs }: DetectionSample) {
+    function handleGestureSample({ landmarkGroups, timestampMs }: DetectionSample) {
         if (!gestureInput || selection) return;
         const finger = landmarkGroups[0]?.[8];
         if (!finger || !(finger.x >= 0 && finger.x <= 1 && finger.y >= 0 && finger.y <= 1)) {
             resetGesture();
             return;
         }
-        const candidate = getPointerDirection(toCameraDisplayX(finger.x));
-        if (candidate === null) seenNeutral.current = true;
-        if (!seenNeutral.current) return;
-
-        const state = hold.update(candidate, timestampMs);
-        setProgress(Math.floor(state.progress * 20) * 5);
-        if (state.selectedId) selectAnswer({ source: "gesture", answerId: state.selectedId });
+        trackCandidate(getPointerDirection(toCameraDisplayX(finger.x)), timestampMs);
     }
 
-    useGestureDetection({ active: status === "active", kind, videoRef, onSample: trackCandidate, onReset: resetGesture });
+    useGestureDetection({ active: status === "active", kind, videoRef, onSample: handleGestureSample, onReset: resetGesture });
+    useEffect(() => resetSelection, [resetSelection]);
     const restoreFocus = useRef(false);
     const focusStart = useCallback((button: HTMLButtonElement | null) => {
         if (button && restoreFocus.current) {
@@ -165,7 +139,7 @@ export function GameStagePreview() {
                             {t("backToPreparation")}
                         </button>
                     )}
-                    {startAction && !directInput && (
+                    {startAction && (!directInput || status === "notFound") && (
                         <button ref={focusStart} type="button" className={`${buttonClass} bg-brand-strong text-white`} onClick={() => {
                             resetSelection();
                             start();

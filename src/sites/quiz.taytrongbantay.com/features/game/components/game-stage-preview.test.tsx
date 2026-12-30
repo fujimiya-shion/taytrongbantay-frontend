@@ -57,7 +57,7 @@ afterEach(() => {
 
 it("uses the same answer controls for direct input on devices without a camera", async () => {
     const request = vi.fn();
-    preview(request, false);
+    const { unmount } = preview(request, false);
 
     fireEvent.click(await screen.findByRole("button", { name: "Bên trái" }));
     expect(screen.getByText("Đã chọn: Bên trái")).toBeTruthy();
@@ -67,6 +67,25 @@ it("uses the same answer controls for direct input on devices without a camera",
     fireEvent.click(screen.getByRole("button", { name: "Thử lại lựa chọn" }));
     fireEvent.click(screen.getByRole("button", { name: "Bên phải" }));
     expect(screen.getByText("Đã chọn: Bên phải")).toBeTruthy();
+    unmount();
+
+    preview(request, false);
+    expect(await screen.findByRole("button", { name: "Bên trái" })).toBeTruthy();
+    expect(screen.queryByText("Đã chọn: Bên phải")).toBeNull();
+});
+
+it("allows direct input when a previously detected camera disappears before activation", async () => {
+    const request = vi.fn().mockRejectedValue(new DOMException("Camera removed", "NotFoundError"));
+    preview(request);
+    await act(async () => {});
+    expect(useCameraStore.getState().hasVideoInput).toBe(true);
+
+    fireEvent.click(screen.getByRole("button", { name: "Bật camera" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Bên trái" }));
+
+    expect(useCameraStore.getState()).toMatchObject({ hasVideoInput: true, status: "notFound" });
+    expect(screen.getByText("Đã chọn: Bên trái")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Thử lại camera" })).toBeTruthy();
 });
 
 it("holds the mirrored pointing gesture before confirming an answer", async () => {
@@ -131,6 +150,7 @@ it("explains camera use before requesting permission and lets the user retry aft
     expect(request).not.toHaveBeenCalled();
     fireEvent.click(screen.getByRole("button", { name: "Bật camera" }));
     expect(await screen.findByText(/chưa có quyền camera/i)).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Bên trái" })).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Xin lại quyền camera" }));
 
     expect(await screen.findByText("Camera đang bật")).toBeTruthy();
@@ -164,6 +184,7 @@ it("stops the active stream and offers retry when its track ends", async () => {
     act(() => { track.dispatchEvent(new Event("ended")); });
 
     expect(screen.getByRole("button", { name: "Thử lại camera" })).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Bên trái" })).toBeNull();
     expect(screen.queryByLabelText("Hình xem trước từ camera")).toBeNull();
     expect(track.stop).toHaveBeenCalledOnce();
 });

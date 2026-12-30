@@ -26,7 +26,7 @@ export interface AnswerSelection<AnswerId extends string = string> {
 export type DetectionStatus = "loading" | "ready" | "failed";
 
 export function canUseDirectInput(hasVideoInput: boolean | null, status: CameraStatus): boolean {
-    return hasVideoInput === false && (status === "idle" || status === "notFound");
+    return status === "notFound" || (status === "idle" && hasVideoInput === false);
 }
 
 export function canUseGestureInput(game: PreviewGame, status: CameraStatus, detectionStatus: DetectionStatus): boolean {
