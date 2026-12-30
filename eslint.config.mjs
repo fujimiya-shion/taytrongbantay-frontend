@@ -75,6 +75,7 @@ const eslintConfig = defineConfig([
         rules: { "react/jsx-no-literals": "off" },
     },
     globalIgnores([".next/**", "out/**", "build/**", "next-env.d.ts", "coverage/**"]),
+    globalIgnores(["public/quiz/mediapipe/*/wasm/*.js"], "MediaPipe upstream WASM loaders"),
 ]);
 
 export default eslintConfig;
