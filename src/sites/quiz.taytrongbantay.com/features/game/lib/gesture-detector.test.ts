@@ -1,5 +1,33 @@
 import { expect, it, vi } from "vitest";
+
 import { createDetectionLoop, createCalibration } from "./detection-loop";
+import { createGestureDetector } from "./gesture-detector";
+
+const mediaPipe = vi.hoisted(() => ({
+    resolveWasm: vi.fn().mockResolvedValue({}),
+    createFace: vi.fn().mockResolvedValue({}),
+    createHand: vi.fn().mockResolvedValue({}),
+}));
+
+vi.mock("@mediapipe/tasks-vision", () => ({
+    FilesetResolver: { forVisionTasks: mediaPipe.resolveWasm },
+    FaceLandmarker: { createFromOptions: mediaPipe.createFace },
+    HandLandmarker: { createFromOptions: mediaPipe.createHand },
+}));
+
+it.each(["face", "hand"] as const)("loads the %s model and WASM from the quiz origin", async kind => {
+    vi.clearAllMocks();
+    await createGestureDetector(kind);
+
+    expect(mediaPipe.resolveWasm).toHaveBeenCalledExactlyOnceWith("/quiz/mediapipe/0.10.21/wasm");
+    const [selected, other] = kind === "face"
+        ? [mediaPipe.createFace, mediaPipe.createHand]
+        : [mediaPipe.createHand, mediaPipe.createFace];
+    expect(selected).toHaveBeenCalledExactlyOnceWith({}, expect.objectContaining({
+        baseOptions: { modelAssetPath: `/quiz/mediapipe/0.10.21/${kind}_landmarker.task` },
+    }));
+    expect(other).not.toHaveBeenCalled();
+});
 
 it("processes new decoded frames only and resets on suspension", () => {
     const detect = vi.fn(() => ({ landmarkGroups: [], timestampMs: 0, kind: "face" as const }));

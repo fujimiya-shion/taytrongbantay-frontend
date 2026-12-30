@@ -10,16 +10,15 @@ export interface GestureDetector {
     close(): void;
 }
 
-const WASM = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.21/wasm";
-const MODEL_ROOT = "https://storage.googleapis.com/mediapipe-models";
+const MEDIAPIPE_ASSETS = "/quiz/mediapipe/0.10.21";
 const MODELS = {
-    face: `${MODEL_ROOT}/face_landmarker/face_landmarker/float16/1/face_landmarker.task`,
-    hand: `${MODEL_ROOT}/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task`,
+    face: `${MEDIAPIPE_ASSETS}/face_landmarker.task`,
+    hand: `${MEDIAPIPE_ASSETS}/hand_landmarker.task`,
 };
 
 export async function createGestureDetector(kind: DetectorKind): Promise<GestureDetector> {
     const { FilesetResolver, FaceLandmarker, HandLandmarker } = await import("@mediapipe/tasks-vision");
-    const files = await FilesetResolver.forVisionTasks(WASM);
+    const files = await FilesetResolver.forVisionTasks(`${MEDIAPIPE_ASSETS}/wasm`);
     const options = { baseOptions: { modelAssetPath: MODELS[kind] }, runningMode: "VIDEO" as const };
 
     if (kind === "face") {
