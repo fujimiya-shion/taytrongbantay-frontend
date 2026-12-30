@@ -5,10 +5,26 @@ import { useCallback, useRef, useState } from "react";
 
 import { FeedbackBadge } from "@/sites/quiz.taytrongbantay.com/components/feedback-badge";
 import { Panel } from "@/sites/quiz.taytrongbantay.com/components/panel";
+import { SelectField } from "@/sites/quiz.taytrongbantay.com/components/select-field";
 
 import { useGameCamera } from "../hooks/use-game-camera";
 import { useGestureDetection } from "../hooks/use-gesture-detection";
-import { CAMERA_STATUS_UI, PREVIEW_GAME_DETECTOR, PreviewGame } from "../lib/game-play";
+import { getPointerDirection, toCameraDisplayX } from "../lib/camera-orientation";
+import { MAX_SAMPLE_GAP_MS } from "../lib/detection-loop";
+import {
+    ANSWER_IDS,
+    ANSWER_LABELS,
+    CAMERA_STATUS_UI,
+    HOLD_MS,
+    PREVIEW_GAME_DETECTOR,
+    PreviewGame,
+    canUseDirectInput,
+    canUseGestureInput,
+    type AnswerId,
+    type AnswerSelection,
+} from "../lib/game-play";
+import type { DetectionSample } from "../lib/gesture-detector";
+import { createHoldToSelect } from "../lib/hold-to-select";
 import { useDetectionStore } from "../stores/detection.store";
 import { CameraViewfinder } from "./camera-viewfinder";
 
@@ -21,7 +37,45 @@ export function GameStagePreview() {
     const [game, setGame] = useState<PreviewGame>(PreviewGame.HeadTilt);
     const kind = PREVIEW_GAME_DETECTOR[game];
     const { status: detectionStatus, loadMs, fps, visible } = useDetectionStore();
-    useGestureDetection({ active: status === "active", kind, videoRef });
+    const [hold] = useState(() => createHoldToSelect<AnswerId>({ holdMs: HOLD_MS, maxGapMs: MAX_SAMPLE_GAP_MS }));
+    const [progress, setProgress] = useState(0);
+    const [selection, setSelection] = useState<AnswerSelection<AnswerId> | null>(null);
+    const seenNeutral = useRef(false);
+    const directInput = canUseDirectInput(hasVideoInput, status);
+    const gestureInput = canUseGestureInput(game, status, detectionStatus);
+
+    function resetGesture() {
+        hold.reset();
+        seenNeutral.current = false;
+        setProgress(0);
+    }
+
+    function resetSelection() {
+        resetGesture();
+        setSelection(null);
+    }
+
+    function selectAnswer(answer: AnswerSelection<AnswerId>) {
+        setSelection((current) => current ?? answer);
+    }
+
+    function trackCandidate({ landmarkGroups, timestampMs }: DetectionSample) {
+        if (!gestureInput || selection) return;
+        const finger = landmarkGroups[0]?.[8];
+        if (!finger || !(finger.x >= 0 && finger.x <= 1 && finger.y >= 0 && finger.y <= 1)) {
+            resetGesture();
+            return;
+        }
+        const candidate = getPointerDirection(toCameraDisplayX(finger.x));
+        if (candidate === null) seenNeutral.current = true;
+        if (!seenNeutral.current) return;
+
+        const state = hold.update(candidate, timestampMs);
+        setProgress(Math.floor(state.progress * 20) * 5);
+        if (state.selectedId) selectAnswer({ source: "gesture", answerId: state.selectedId });
+    }
+
+    useGestureDetection({ active: status === "active", kind, videoRef, onSample: trackCandidate, onReset: resetGesture });
     const restoreFocus = useRef(false);
     const focusStart = useCallback((button: HTMLButtonElement | null) => {
         if (button && restoreFocus.current) {
@@ -31,7 +85,6 @@ export function GameStagePreview() {
     }, []);
     const { message, startAction } = CAMERA_STATUS_UI[status];
     const showingCamera = startAction === null;
-    const statusMessage = status === "idle" && hasVideoInput === false ? "cameraNotDetected" : message;
 
     return (
         <div className="h-full overflow-y-auto">
@@ -39,19 +92,25 @@ export function GameStagePreview() {
                 <Panel as="section" className="flex w-full flex-col items-center gap-4 p-4 sm:p-6">
                     <h1 className="font-display text-3xl leading-tight font-extrabold sm:text-4xl">{t("cameraSetupTitle")}</h1>
                     <p className="text-sm text-muted">{t("privacy")}</p>
-                    <label className="grid w-full gap-1 text-left text-sm font-bold">
-                        {t("selectGame")}
-                        <select value={game} disabled={showingCamera} className="min-h-11 rounded-card border-2 border-ink bg-surface px-3 text-base"
-                            onChange={({ target }) => setGame(target.value === PreviewGame.FingerCount ? PreviewGame.FingerCount : PreviewGame.HeadTilt)}
-                        >
-                            <option value={PreviewGame.HeadTilt}>{t("headTiltGame")}</option>
-                            <option value={PreviewGame.FingerCount}>{t("fingerCountGame")}</option>
-                        </select>
-                    </label>
+                    <SelectField<PreviewGame>
+                        label={t("selectGame")}
+                        value={game}
+                        disabled={showingCamera}
+                        virtual={false}
+                        options={[
+                            { value: PreviewGame.HeadTilt, label: t("headTiltGame") },
+                            { value: PreviewGame.FingerCount, label: t("fingerCountGame") },
+                            { value: PreviewGame.HandPointer, label: t("handPointerDemo") },
+                        ]}
+                        onChange={(nextGame) => {
+                            resetSelection();
+                            setGame(nextGame);
+                        }}
+                    />
                     {showingCamera && (
                         <CameraViewfinder requestId={requestId} videoRef={videoRef} onUserMedia={receive} onUserMediaError={fail} />
                     )}
-                    <p role="status" className="text-sm font-semibold">{statusMessage && t(statusMessage)}</p>
+                    {message && !directInput && <p role="status" className="text-sm font-semibold">{t(message)}</p>}
                     {status === "active" && (
                         <div className="grid gap-1 text-sm">
                             <p role="status" className="font-semibold">{t(detectionStatus === "ready"
@@ -64,21 +123,53 @@ export function GameStagePreview() {
                                 {fps !== null && t("recognitionFps", { fps })}
                             </p>
                             {detectionStatus === "failed" && (
-                                <button type="button" className={`${buttonClass} bg-brand-strong text-white`} onClick={start}>
+                                <button type="button" className={`${buttonClass} bg-brand-strong text-white`} onClick={() => {
+                                    resetSelection();
+                                    start();
+                                }}>
                                     {t("retryRecognition")}
                                 </button>
                             )}
                         </div>
                     )}
-                    {showingCamera ? (
+                    {(gestureInput || directInput) && (
+                        <div className="grid w-full gap-3">
+                            {selection ? (
+                                <>
+                                    <p role="status" className="font-bold">{t("answerSelected", { answer: t(ANSWER_LABELS[selection.answerId]) })}</p>
+                                    <button type="button" className={`${buttonClass} bg-surface text-ink`} onClick={resetSelection}>{t("retrySelection")}</button>
+                                </>
+                            ) : (
+                                <>
+                                    <p className="text-sm text-muted">{directInput ? t("directInputHint") : t("holdHint", { seconds: HOLD_MS / 1000 })}</p>
+                                    <div className="grid grid-cols-2 gap-3">
+                                        {ANSWER_IDS.map((answerId) => directInput ? (
+                                            <button key={answerId} type="button" className={`${buttonClass} bg-surface text-ink`}
+                                                onClick={() => selectAnswer({ source: "pointer", answerId })}
+                                            >{t(ANSWER_LABELS[answerId])}</button>
+                                        ) : (
+                                            <span key={answerId} className="rounded-card border-2 border-ink bg-surface p-2 font-bold">{t(ANSWER_LABELS[answerId])}</span>
+                                        ))}
+                                    </div>
+                                    {gestureInput && <progress aria-label={t("holdProgress")} className="w-full accent-brand-strong" value={progress} max={100} />}
+                                </>
+                            )}
+                        </div>
+                    )}
+                    {showingCamera && (
                         <button type="button" className={`${buttonClass} bg-surface text-ink`} onClick={() => {
                             restoreFocus.current = true;
+                            resetSelection();
                             stop();
                         }}>
                             {t("backToPreparation")}
                         </button>
-                    ) : (
-                        <button ref={focusStart} type="button" className={`${buttonClass} bg-brand-strong text-white`} onClick={start}>
+                    )}
+                    {startAction && !directInput && (
+                        <button ref={focusStart} type="button" className={`${buttonClass} bg-brand-strong text-white`} onClick={() => {
+                            resetSelection();
+                            start();
+                        }}>
                             {t(startAction)}
                         </button>
                     )}

@@ -1,6 +1,6 @@
 "use client";
 
-import { Button, Input, Select } from "antd";
+import { Button, Input } from "antd";
 import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 
@@ -16,6 +16,7 @@ import { Panel, type PanelTone } from "@/sites/quiz.taytrongbantay.com/component
 import { Pill } from "@/sites/quiz.taytrongbantay.com/components/pill";
 import { PageHeader } from "@/sites/quiz.taytrongbantay.com/components/page-header";
 import { PageSkeleton } from "@/sites/quiz.taytrongbantay.com/components/page-skeleton";
+import { SelectField } from "@/sites/quiz.taytrongbantay.com/components/select-field";
 import { quizColors } from "@/sites/quiz.taytrongbantay.com/providers/design-tokens";
 
 const PANEL_TONES: PanelTone[] = ["surface", "accent", "accentSoft", "brandSoft", "secondary", "secondarySoft", "successSoft"];
@@ -120,7 +121,14 @@ export function UiKitPage() {
                 <Section title={t("sections.forms")}>
                     <div className="grid gap-3 sm:grid-cols-2">
                         <Input aria-label={t("samples.input")} placeholder={t("samples.input")} />
-                        <Select aria-label={t("samples.select")} placeholder={t("samples.select")} options={[]} />
+                        <SelectField
+                            label={t("samples.select")}
+                            defaultValue="1"
+                            options={[
+                                { value: "1", label: t("samples.selectOption", { number: 1 }) },
+                                { value: "2", label: t("samples.selectOption", { number: 2 }) },
+                            ]}
+                        />
                     </div>
                 </Section>
 

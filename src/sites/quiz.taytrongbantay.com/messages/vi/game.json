@@ -28,6 +28,14 @@
         "showFace": "Đưa mặt vào khung camera.",
         "showHand": "Đưa tay vào khung camera.",
         "modelLoadTime": "Tải và khởi tạo: {ms, number} ms",
-        "recognitionFps": "{fps, number} FPS nhận diện"
+        "recognitionFps": "{fps, number} FPS nhận diện",
+        "handPointerDemo": "Thử giữ ngón trỏ để chọn",
+        "holdHint": "Đưa ngón trỏ vào giữa khung, rồi giữ ở bên bạn muốn chọn trong {seconds, number} giây.",
+        "holdProgress": "Tiến độ giữ cử chỉ",
+        "directInputHint": "Không có camera. Dùng chuột, cảm ứng hoặc bàn phím để chọn.",
+        "answerLeft": "Bên trái",
+        "answerRight": "Bên phải",
+        "answerSelected": "Đã chọn: {answer}",
+        "retrySelection": "Thử lại lựa chọn"
     }
 }
