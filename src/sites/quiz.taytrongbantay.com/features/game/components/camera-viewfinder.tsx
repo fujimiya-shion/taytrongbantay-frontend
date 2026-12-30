@@ -2,6 +2,7 @@ import { useTranslations } from "next-intl";
 import { useCallback, type RefObject } from "react";
 import Webcam from "react-webcam";
 
+import { CAMERA_MIRRORED } from "../lib/camera-orientation";
 import { CAMERA_VIDEO_CONSTRAINTS } from "../lib/camera-session";
 
 interface CameraViewfinderProps {
@@ -24,7 +25,7 @@ export function CameraViewfinder({ requestId, videoRef, onUserMedia, onUserMedia
                 ref={attachVideo}
                 aria-label={t("cameraPreview")}
                 audio={false}
-                mirrored
+                mirrored={CAMERA_MIRRORED}
                 videoConstraints={CAMERA_VIDEO_CONSTRAINTS}
                 className="h-full w-full object-contain"
                 onUserMedia={(stream) => onUserMedia(requestId, stream)}

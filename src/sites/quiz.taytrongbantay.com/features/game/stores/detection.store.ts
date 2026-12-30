@@ -1,7 +1,9 @@
 import { create, type StateCreator } from "zustand";
 
+import type { DetectionStatus } from "../lib/game-play";
+
 interface DetectionState {
-    status: "loading" | "ready" | "failed";
+    status: DetectionStatus;
     loadMs: number | null;
     fps: number | null;
     visible: boolean;

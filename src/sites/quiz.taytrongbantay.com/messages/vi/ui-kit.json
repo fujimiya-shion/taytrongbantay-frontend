@@ -32,6 +32,7 @@
         "disabled": "Không khả dụng",
         "input": "Ô nhập",
         "select": "Ô chọn",
+        "selectOption": "Lựa chọn {number, number}",
         "userName": "Nguyễn Văn An",
         "openGameLayout": "Mở layout game",
         "panel": "Nền {tone}",
