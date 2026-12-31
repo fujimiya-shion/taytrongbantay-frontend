@@ -35,18 +35,17 @@ export function ChurchPicker({ id, value = EMPTY_CHURCH_SELECTION, onChange }: P
         // eslint-disable-next-line react-hooks/exhaustive-deps -- chỉ nạp lúc mount
     }, []);
 
-    const churches = selected && !results.some((church) => church.id === selected.id) ? [selected, ...results] : results;
     const noMatch = !loading && !error && query.trim() !== "" && results.length === 0;
     const options = [
-        ...churches.map((church) => ({
+        ...results.map((church) => ({
             value: church.id,
             label: church.name,
             description: `${t(`level.${church.level}`)} · ${church.province}`,
         })),
         { value: OTHER, label: t("church.other"), description: noMatch ? t("church.notFound") : "" },
     ];
-    // Chưa có tên của Hội thánh đang chọn thì để trống, tránh hiện số id.
-    const churchId = churches.some((church) => church.id === value.churchId) ? value.churchId : null;
+    // Hội thánh đang chọn có thể không nằm trong kết quả tìm: tên lấy từ `selected`, không chèn vào danh sách gợi ý.
+    const current = [selected, ...results].find((church) => church?.id === value.churchId);
 
     const handleChange = (next: number | string) => {
         if (next === OTHER) {
@@ -79,7 +78,9 @@ export function ChurchPicker({ id, value = EMPTY_CHURCH_SELECTION, onChange }: P
                     loading={loading}
                     aria-label={t("church.label")}
                     placeholder={t("church.placeholder")}
-                    value={isOther ? OTHER : (churchId ?? undefined)}
+                    // Chưa có tên thì để trống, tránh hiện số id.
+                    value={isOther ? OTHER : current?.id}
+                    labelRender={({ label }) => label ?? current?.name}
                     onChange={handleChange}
                     options={options}
                     optionRender={(option) => (

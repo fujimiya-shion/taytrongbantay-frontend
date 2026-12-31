@@ -88,6 +88,20 @@ describe("ChurchPicker (#17, US-03.03)", () => {
         await waitFor(() => expect(search).toHaveBeenLastCalledWith({ query: "", province: null }));
     });
 
+    it("Hội thánh đang chọn không khớp bộ lọc → ô vẫn hiện tên, danh sách chỉ có kết quả khớp", async () => {
+        renderPicker({ churchId: 1, churchOther: null });
+        await screen.findByText("Hội thánh Mẫu An Phú");
+        fireEvent.mouseDown(screen.getByRole("combobox", { name: m.province.label }));
+        await screen.findAllByText("Đồng Nai");
+        fireEvent.click(document.querySelector('.ant-select-item-option[title="Đồng Nai"]')!);
+        fireEvent.mouseDown(churchBox());
+        await screen.findByText("Hội thánh Mẫu Biên Hòa");
+
+        const inList = [...document.querySelectorAll(".ant-select-item-option")].map((option) => option.textContent);
+        expect(inList.some((text) => text?.includes("An Phú"))).toBe(false);
+        expect(screen.getByText("Hội thánh Mẫu An Phú")).toBeTruthy();
+    });
+
     it("đang ở chế độ 'Khác' → nhập tên tự do", () => {
         const onChange = renderPicker({ churchId: null, churchOther: "" });
         fireEvent.change(screen.getByLabelText(m.other.label), { target: { value: "Hội thánh Tân Mỹ" } });
