@@ -5,7 +5,7 @@
 export const QuizEndpoints = {
     /** Đặc biệt: map sang `/up` của Laravel, nằm ngoài `/api/v1` (BACKEND_ROOT_ROUTES). */
     health: "/health",
-    /** Catalog (#114 — backend chưa có: path / query theo mô tả issue, đối chiếu lại khi backend merge). */
+    /** Tra cứu Hội thánh (backend #114), công khai. */
     churches: {
         index: "/churches",
         detail: (id: number) => `/churches/${id}`,

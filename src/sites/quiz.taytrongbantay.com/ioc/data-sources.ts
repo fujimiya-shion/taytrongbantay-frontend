@@ -7,8 +7,8 @@ import type { DataSource } from "@/lib/ioc/data-source";
  * Backend xong endpoint → đổi sang `"api"`, chạy test repository, kiểm tra màn hình; xóa mock khi không còn cần.
  */
 export const QUIZ_DATA_SOURCES = {
-    /** GET /churches, /provinces — backend #114. */
-    church: "mock",
+    /** GET /churches, /churches/{id}, /provinces — backend #114. */
+    church: "api",
     /** GET /profile (#106), POST /auth/login|logout (#102) — backend đã có. */
     account: "api",
 } satisfies Record<string, DataSource>;

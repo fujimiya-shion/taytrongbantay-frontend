@@ -11,8 +11,7 @@ export const ChurchLevel = {
 export type ChurchLevel = (typeof ChurchLevel)[keyof typeof ChurchLevel];
 
 /**
- * Hội thánh (module Catalog). Field theo mô hình dữ liệu BRD §6 (`churches`) — backend chưa có Resource (#114):
- * khi có, đối chiếu lại key ở đây trước.
+ * Hội thánh (module Catalog) — khớp `ChurchResource` của backend (#114).
  */
 export class Church extends BaseEntity {
     @Field("id", { type: Number })
