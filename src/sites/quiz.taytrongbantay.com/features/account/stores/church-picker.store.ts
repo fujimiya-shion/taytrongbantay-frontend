@@ -1,6 +1,6 @@
 import { create, type StateCreator } from "zustand";
 
-import type { ApiException } from "@/lib/http/api-exception";
+import { ApiErrorCode, type ApiException } from "@/lib/http/api-exception";
 import type { Church } from "@/sites/quiz.taytrongbantay.com/entities/church.entity";
 import { resolveQuizClient } from "@/sites/quiz.taytrongbantay.com/ioc/client";
 import { QUIZ_TOKENS } from "@/sites/quiz.taytrongbantay.com/ioc/tokens";
@@ -20,9 +20,10 @@ export interface ChurchPickerState {
 }
 
 export interface ChurchPickerActions {
-    /** Nạp danh sách tỉnh + kết quả đầu; `selectedId` = giá trị form ban đầu (hồ sơ). */
+    /** Nạp danh sách tỉnh + kết quả đầu (gọi lại để thử lại khi lỗi); `selectedId` = Hội thánh đang có trong form (hồ sơ). */
     init(selectedId: number | null): Promise<void>;
     setProvince(province: string | null): Promise<void>;
+    /** Tìm theo tên, chờ người dùng ngừng gõ `CHURCH_SEARCH_DEBOUNCE_MS` rồi mới gọi API. */
     search(query: string): Promise<void>;
     select(id: number | null): Promise<void>;
     reset(): void;
@@ -40,8 +41,12 @@ const initialState: ChurchPickerState = {
     error: null,
 };
 
+export const CHURCH_SEARCH_DEBOUNCE_MS = 300;
+
+const wait = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
+
 export const churchPickerStoreCreator =
-    (getRepository: () => IChurchRepository): StateCreator<ChurchPickerStore> =>
+    (getRepository: () => IChurchRepository, debounceMs = CHURCH_SEARCH_DEBOUNCE_MS): StateCreator<ChurchPickerStore> =>
         (set, get) => {
             /** Chỉ nhận kết quả của lần tìm mới nhất (gõ nhanh → nhiều request chồng nhau). */
             let latestSearch = 0;
@@ -58,6 +63,8 @@ export const churchPickerStoreCreator =
             const loadSelected = async (id: number) => {
                 const result = await getRepository().findById(id);
                 if (result.ok) set({ selected: result.data });
+                // Hội thánh đã bị ẩn (404) thì thử lại cũng không có: để trống cho người dùng chọn lại.
+                else if (result.error.code !== ApiErrorCode.NotFound) set({ error: result.error });
             };
 
             return {
@@ -69,7 +76,7 @@ export const churchPickerStoreCreator =
                         : getRepository()
                             .listProvinces()
                             .then((result) => {
-                                if (result.ok) set({ provinces: result.data });
+                                set(result.ok ? { provinces: result.data } : { error: result.error });
                             });
                     await Promise.all([provinces, runSearch(), selectedId === null ? undefined : loadSelected(selectedId)]);
                 },
@@ -80,8 +87,11 @@ export const churchPickerStoreCreator =
                 },
 
                 async search(query) {
-                    set({ query });
-                    await runSearch();
+                    const ticket = ++latestSearch;
+                    set({ query, loading: true });
+                    await wait(debounceMs);
+                    // Đã gõ tiếp, đổi tỉnh hoặc rời trang trong lúc chờ → bỏ lần tìm này.
+                    if (ticket === latestSearch) await runSearch();
                 },
 
                 async select(id) {

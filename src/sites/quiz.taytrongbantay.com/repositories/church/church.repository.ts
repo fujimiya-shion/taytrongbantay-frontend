@@ -7,29 +7,26 @@ import { Church } from "@/sites/quiz.taytrongbantay.com/entities/church.entity";
 
 import type { ChurchSearchParams, IChurchRepository } from "./church.repository.interface";
 
-/** Danh sách trong `data` (mảng) hoặc trang phân trang `{ data: [...] }` — backend #114 chưa chốt dạng phân trang. */
-const listOf = (data: unknown): unknown =>
-    Array.isArray(data) ? data : (data as { data?: unknown } | null)?.data;
+/** Số Hội thánh tối đa trong danh sách gợi ý; muốn thấy thêm thì gõ tên hoặc lọc theo tỉnh. */
+const SUGGESTION_LIMIT = 30;
 
-/**
- * Gọi backend `GET /churches`, `GET /provinces`, `GET /churches/{id}` (#114). Đang dùng `MockChurchRepository`
- * (`ioc/data-sources.ts`) cho tới khi backend có endpoint — khi đó đối chiếu tên query param và dạng phân trang.
- */
+/** Gọi backend `GET /churches` (phân trang cursor, chỉ lấy trang đầu), `GET /provinces`, `GET /churches/{id}` (#114). */
 export class ChurchRepository extends BaseRepository implements IChurchRepository {
     search({ query, province }: ChurchSearchParams): Promise<ApiResult<Church[]>> {
         return this.execute(async () => {
             const response = await this.http.request({
                 url: QuizEndpoints.churches.index,
-                query: { search: query?.trim() || undefined, province: province ?? undefined },
+                query: { search: query?.trim() || undefined, province: province ?? undefined, perPage: SUGGESTION_LIMIT },
             });
-            return EntityMapper.toEntityList(Church, listOf(unwrapEnvelope(response.data)));
+            const page = unwrapEnvelope(response.data) as { data?: unknown } | undefined;
+            return EntityMapper.toEntityList(Church, page?.data);
         });
     }
 
     listProvinces(): Promise<ApiResult<string[]>> {
         return this.execute(async () => {
             const response = await this.http.request({ url: QuizEndpoints.churches.provinces });
-            const data = listOf(unwrapEnvelope(response.data));
+            const data = unwrapEnvelope(response.data);
             return Array.isArray(data) ? data.filter((item): item is string => typeof item === "string") : [];
         });
     }

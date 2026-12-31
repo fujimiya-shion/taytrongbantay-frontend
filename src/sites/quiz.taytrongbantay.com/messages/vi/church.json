@@ -13,6 +13,7 @@
         "label": "Tên Hội thánh",
         "placeholder": "Nhập tên Hội thánh của bạn"
     },
+    "retry": "Thử lại",
     "level": {
         "chi_hoi": "Chi hội",
         "hoi_nhanh": "Hội nhánh",
